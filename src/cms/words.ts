@@ -43,7 +43,6 @@ const nav = {
   closeMenuLabel: "Close menu",
   menuLabel: "Site menu",
   menuListLabel: "Site",
-  barListLabel: "Chapters",
   youAreHere: "You are here",
   call: "Call",
   whatsapp: "WhatsApp",

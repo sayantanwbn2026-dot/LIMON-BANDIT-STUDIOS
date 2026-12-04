@@ -27,13 +27,17 @@ import { useFilm, useSection, useWords } from "@/cms/hooks";
  * sticky against the transform instead of the viewport — see the note in
  * index.tsx alongside Hero, ThreeWaysIn, DropRail and Services.
  *
- * WHEN THERE IS NO FILM YET
+ * WHEN THE CMS HAS NO FILM
  * The video and its still come from the CMS ("Home film" on the home
- * page). With no video set, the still carries the frame on its own and the
- * play/mute controls are not drawn — there is nothing for them to act on.
- * It used to point at a hard-coded /video/room-a.mp4 that did not exist,
- * which cost a 404 on every home-page load.
+ * page). An empty video field means the house reel, which ships with the
+ * site in /video — not a still photograph in a frame built to play film.
+ * The live "Home film" document was saved before the reel existed, with
+ * the video blank, and that saved row outranks the seed; without this
+ * fallback the landing page showed Room A's photo where the reel belongs.
+ * An editor who sets a video still gets theirs, with their own still.
  */
+const HOUSE_REEL = "/video/limon-bandit-house.mp4";
+const HOUSE_REEL_POSTER = "/video/limon-bandit-house.jpg";
 
 /* A still can be a manifest key (built-in art, served at its largest AVIF)
  * or an uploaded URL. */
@@ -52,8 +56,10 @@ export function RoomFilm() {
   const copy = useSection("home", "film");
   const w = useWords("home");
   const film = useFilm();
-  const src = film.video?.trim() ?? "";
-  const poster = posterUrl(film.poster ?? "");
+  const custom = film.video?.trim() ?? "";
+  const src = custom || HOUSE_REEL;
+  /* The editor's still belongs to the editor's film; the reel has its own. */
+  const poster = custom ? posterUrl(film.poster ?? "") : HOUSE_REEL_POSTER;
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);

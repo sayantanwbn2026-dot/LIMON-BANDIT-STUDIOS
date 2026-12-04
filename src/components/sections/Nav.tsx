@@ -168,30 +168,10 @@ export function Nav() {
             <Logotype />
           </Link>
 
-          {/* JAKOB'S LAW, ON A WIDE SCREEN.
-           *
-           * "The hamburger is the navigation" held on a phone and failed on a
-           * desktop: at 1440px every chapter sat behind a button, so the site
-           * hid the one thing people scan a header for. From 1280px up the
-           * chapters are in the bar as well — the menu stays, for the
-           * address, the phone and the roster. Below 1280 the logotype, seven
-           * links and three controls do not fit, so it stays the menu alone.
-           * The router marks the current chapter (`data-status`), the same
-           * signal the menu uses. */}
-          <nav aria-label={w.barListLabel} className="hidden xl:block">
-            <ul className="flex items-center gap-7">
-              {menuLinks.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="tap font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-mute transition-colors duration-300 hover:text-text data-[status=active]:text-acid-type"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* No chapter links in the bar, at any width: the hamburger menu is
+           * the navigation. The owner's call — the bar carries the logotype
+           * and the three controls, and nothing else. (An inline desktop list
+           * was tried and taken out.) */}
 
           {/* Four controls now, not two — the shop added a cart and an
               account button. Five 48px squares plus the logotype overflow a

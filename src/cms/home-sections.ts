@@ -92,7 +92,10 @@ export const HOME_SECTIONS: { key: HomeSectionKey; label: string; on: boolean; p
     { key: "bento", label: "What's inside — track, tee, room", on: false, phone: true },
     { key: "rooms", label: "The rooms", on: true, phone: true },
     { key: "tees", label: "The tee rail", on: true, phone: true },
-    { key: "film", label: "The film (opens as you scroll)", on: true, phone: false },
+    /* On phones too: the house reel is the landing page's centrepiece, and
+     * the owner wants it seen everywhere. It letterboxes to 16:9 (contain),
+     * so nothing in the frame is cropped on a portrait screen. */
+    { key: "film", label: "The film (opens as you scroll)", on: true, phone: true },
     { key: "estimator", label: "What it costs — the rate estimator", on: false, phone: true },
     { key: "numbers", label: "Headline numbers", on: false, phone: false },
     { key: "roster", label: "The roster", on: true, phone: true },
