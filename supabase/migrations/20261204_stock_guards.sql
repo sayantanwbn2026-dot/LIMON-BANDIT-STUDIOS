@@ -1,7 +1,7 @@
 -- Stock guards: close the hole left open in 20261003_harden_and_index.sql.
 --
--- NOT YET APPLIED to the live project. Apply it before launch (Supabase SQL
--- editor, or `supabase db push`); it is safe to re-run.
+-- Applied to the live project (limon-bandit-shop) on 2026-12-05. Safe to
+-- re-run.
 --
 -- The problem. `reserve_stock` and `release_stock` run as the definer and
 -- were executable by any signed-in account, with no check on who was calling
@@ -17,10 +17,12 @@
 --      the inbox) and the service role (checkout's rollback, server-side)
 --      only. A shopper has no reason to call it.
 --   2. reserve_stock stays callable by a signed-in shopper — checkout runs as
---      the buyer — but it now refuses more than 30 lines or more than 20 of
---      one line (the same limit checkout's own schema sets), and more than 8
---      reservations per person per hour. A real buyer makes one call per
---      order; a script draining the catalogue is stopped at eight.
+--      the buyer — but it now refuses more than 40 lines or more than 20 of
+--      one line (the same limits checkout's own schema sets in
+--      src/lib/orders.ts — keep them in step, or a basket checkout accepts
+--      is refused here), and more than 8 reservations per person per hour. A
+--      real buyer makes one call per order; a script draining the catalogue
+--      is stopped at eight.
 
 create table if not exists public.stock_reservations (
   id bigserial primary key,
@@ -52,7 +54,7 @@ begin
   if uid is null then
     return jsonb_build_object('ok', false, 'error', 'signin');
   end if;
-  if jsonb_typeof(items) <> 'array' or jsonb_array_length(items) > 30 then
+  if jsonb_typeof(items) <> 'array' or jsonb_array_length(items) > 40 then
     return jsonb_build_object('ok', false, 'error', 'too_many_lines');
   end if;
   if exists (
