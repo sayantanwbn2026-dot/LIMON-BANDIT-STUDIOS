@@ -380,17 +380,17 @@ const look: Collection = {
       kind: "boolean",
       name: "smooth",
       label: "Smooth scrolling",
-      help: "Off by default, and worth leaving off. On, the page keeps gliding after you stop — measured at about half a second to a second past the end of the gesture — which is the usual reason a site gets described as having broken scrolling. Off gives the browser's own scroll, the one every other site uses, and it is what anyone asking their system for reduced motion already gets.",
+      help: "On by default: the wheel and trackpad glide to a stop instead of halting dead, which is the house feel. Phones and tablets keep their own native momentum either way, and anyone whose system asks for reduced motion gets the browser's plain scroll. Off gives everyone the browser's plain scroll.",
     },
     {
       kind: "select",
       name: "weight",
       label: "Scroll weight",
-      help: "How closely the page follows your hand. Heavier looks better in a demo and feels worse in use: past a point it stops reading as weight and starts reading as lag, which is the usual reason a site like this gets called broken. Start at Standard. Only applies while smooth scrolling is on.",
+      help: "How long the page glides after your hand stops. Standard is the house feel. Light stops closer to the hand; Heavy coasts longest, and is the first thing to turn down if the page ever feels disconnected. Only applies while smooth scrolling is on.",
       options: [
-        { value: "light", label: "Light — almost the browser's own" },
-        { value: "standard", label: "Standard" },
-        { value: "heavy", label: "Heavy — cinematic" },
+        { value: "light", label: "Light — the original, shorter glide" },
+        { value: "standard", label: "Standard — the house glide" },
+        { value: "heavy", label: "Heavy — long cinematic coast" },
       ],
     },
     {

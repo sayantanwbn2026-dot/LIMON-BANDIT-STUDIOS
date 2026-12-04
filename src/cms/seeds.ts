@@ -283,8 +283,8 @@ export const seeds: Record<string, unknown> = {
     accent: "",
     grain: true,
     cursor: true,
-    /* Off: see the note in __root and the measurement in look.ts. */
-    smooth: false,
+    /* On: the buttery glide is the house feel. See the note in __root. */
+    smooth: true,
     weight: "standard",
     /* Off: the fade finished while a section still filled two fifths of
      * the screen. See the note at the top of ScrollDepth. */

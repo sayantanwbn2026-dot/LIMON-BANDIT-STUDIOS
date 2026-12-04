@@ -51,22 +51,25 @@ export type ScrollWeight = "light" | "standard" | "heavy";
  * Lenis eases the real scroll position toward where your wheel or finger
  * asked it to be, and this is the fraction of that gap it closes every
  * frame.
- * Higher is tighter. Lower is heavier, and past a point it stops reading
- * as weight and starts reading as lag — which is the most common reason a
- * smooth-scrolled site gets described as broken.
+ * Higher is tighter. Lower is heavier and glides further after the hand
+ * stops. Lenis applies it against real elapsed time, so it feels the same
+ * at 60Hz and 120Hz.
  *
- * Standard is Lenis's own default. Light is nearly the browser's own
- * scroll with the edge taken off. Heavy is the cinematic setting, and the
- * first thing to turn down if anything feels disconnected.
+ * Standard is the house feel, 0.06. The owner asked for the glide back
+ * ("the scroll must feel like butter") after a tighter 0.18 made it read
+ * as stiff, then for more of it than the 0.085 the site first shipped
+ * with. At 0.06 the page coasts about 40% further after the hand stops
+ * and settles in about 1.3 seconds. Light is that original 0.085, settling
+ * in about 0.9 seconds; Heavy is the long cinematic coast, about 1.7
+ * seconds.
  */
 export const SCROLL_LERP: Record<ScrollWeight, number> = {
-  /* Barely eased — the page stops with the hand, with the hard edge off. */
-  light: 0.28,
-  /* The default when somebody does switch it on. */
-  standard: 0.18,
-  /* As slow as this should ever be. Past here it reads as lag, and the
-   * measurement above is what that costs. */
-  heavy: 0.12,
+  /* The site's original glide — eased, and stops sooner. */
+  light: 0.085,
+  /* The house feel — a long, buttery coast. */
+  standard: 0.06,
+  /* The longest coast. */
+  heavy: 0.045,
 };
 
 /** The lerp for a stored weight, falling back to standard. */

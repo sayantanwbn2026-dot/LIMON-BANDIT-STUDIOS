@@ -341,14 +341,14 @@ function SiteChrome() {
   return (
     <>
       <SkipLink />
-      {/* OPT IN. This used to read `!== false`, so the weighted scroll was
-          on for everybody unless somebody went and switched it off — and a
-          page that keeps gliding for a second after you stop is the single
-          most common reason a site gets called broken. Native scrolling is
-          what every other page on the visitor's machine does; this is the
-          exception, so it is the one that has to be asked for. Look & feel
-          → Smooth scrolling. */}
-      {look.smooth === true ? <SmoothScroll lerp={scrollLerp(look)} /> : null}
+      {/* ON UNLESS SWITCHED OFF. The glide is part of how this house feels —
+          the owner's call, made after living with it both ways: with it off
+          the site read as noticeably less smooth than it had been. An editor
+          can still turn it off (Look & feel → Smooth scrolling), and anyone
+          whose system asks for reduced motion never gets it (SmoothScroll
+          checks). Touch screens keep their own native momentum either way:
+          Lenis only eases the wheel and trackpad. */}
+      {look.smooth === false ? null : <SmoothScroll lerp={scrollLerp(look)} />}
       {/* Not inside SmoothScroll: smooth scrolling is a switch an editor
           can turn off, and the triggers need re-measuring either way. */}
       <ScrollSync />
