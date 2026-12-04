@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Tone } from "./GridRules";
-import { fitWordToMeasure, type WordFit } from "@/lib/fit-word";
+import { fitWordToMeasure, prefitFontSize, type WordFit } from "@/lib/fit-word";
 
 /**
  * The landing page's lockup, as a component every page can wear.
@@ -65,7 +65,9 @@ export function PosterLockup({
   /* wordRef must stay on the element carrying font-size — the routine
    * measures its intrinsic width at a known size and scales from there. */
   const wordRef = useRef<HTMLSpanElement>(null);
-  const [fit, setFit] = useState<WordFit>({ size: 120, shift: 0 });
+  /* null until measured: the first render uses prefitFontSize, which is
+   * within a few per cent, so hydration does not jump the page */
+  const [fit, setFit] = useState<WordFit | null>(null);
 
   /* Fit by measurement, not by a vw formula. The measure changes with the
    * page margin and the gutter, both of which step at breakpoints, and the
@@ -118,7 +120,11 @@ export function PosterLockup({
   }, [word]);
 
   return (
-    <div ref={boxRef} className={`w-full ${className ?? ""}`}>
+    <div
+      ref={boxRef}
+      className={`w-full ${className ?? ""}`}
+      style={{ containerType: "inline-size" }}
+    >
       {/* The h1 gets a pole-correct colour even though every visible child
        * overrides it. The sr-only heading inherits from here, so without it
        * that text would be bone-on-bone on the inverted pole — invisible if
@@ -151,10 +157,10 @@ export function PosterLockup({
             ref={wordRef}
             className={`glitch ${t.fill} inline-block whitespace-nowrap font-display font-extrabold uppercase`}
             style={{
-              fontSize: fit.size,
+              fontSize: fit ? fit.size : prefitFontSize(word),
               letterSpacing: "-0.045em",
               /* pulls the first stroke, not the glyph's origin, onto the rule */
-              marginLeft: `${fit.shift}em`,
+              marginLeft: fit ? `${fit.shift}em` : 0,
               lineHeight: 0.82,
             }}
           >

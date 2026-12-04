@@ -101,7 +101,7 @@ function Account() {
         <nav aria-label={c.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-2 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
             <li>
-              <Link to="/" className="transition-colors duration-300 hover:text-text">
+              <Link to="/" className="tap transition-colors duration-300 hover:text-text">
                 {c.breadcrumbHome}
               </Link>
             </li>
@@ -127,7 +127,11 @@ function Account() {
         <GridRules tone="dark" />
         <BoundaryRule tone="dark" className="top-0" />
 
-        <div className="shell relative z-[2]">
+        {/* Held at the skeleton's height: before the session is known the page
+         * cannot tell a signed-in visitor from a signed-out one, and the
+         * signed-out card is shorter — measured, the footer jumped up 0.355
+         * CLS on a desktop when it landed. */}
+        <div className="shell relative z-[2] min-h-[440px] lg:min-h-[300px]">
           {!user && !loading ? (
             <div className="max-w-[560px]">
               <p className="font-ui text-[16px] leading-[1.6] text-mute">{w.pageSignedOut}</p>

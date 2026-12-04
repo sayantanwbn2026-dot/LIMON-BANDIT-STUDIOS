@@ -102,6 +102,13 @@ export type Collection = {
       fields: Field[];
       titleField: string;
       itemNoun: string;
+      /**
+       * The most rows this document may hold. The admin stops offering "add"
+       * at the ceiling rather than letting someone build a list the page
+       * cannot show — a rail of twenty shirts is not a longer rail, it is a
+       * rail where eleven of them are off the end of it.
+       */
+      max?: number;
     }
 );
 

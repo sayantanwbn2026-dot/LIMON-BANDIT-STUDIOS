@@ -1,31 +1,43 @@
 import { X } from "lucide-react";
 import { SORTS } from "@/data/shop";
-import { PRICE_BANDS, type Filters } from "@/lib/shop-filters";
+import { type Filters } from "@/lib/shop-filters";
 import { useWords } from "@/cms/hooks";
-import { fill } from "@/cms/words";
-import { bandLabel, sortLabel } from "@/lib/shop-words";
+import { sortLabel } from "@/lib/shop-words";
 
 /**
  * The filter panel, used twice: inline down the side on a desktop, and
  * inside a sheet on a phone.
  *
- * One component for both, because two would drift — a price band added to
- * the desktop column and forgotten on the phone is exactly the bug this
- * shape prevents.
- */
+ * One component for both, because two would drift — a control added to the
+ * desktop column and forgotten on the phone is exactly the bug this shape
+ * prevents.
+ *
+ * ---------------------------------------------------------------------
+ * WHAT IS NOT IN HERE ANY MORE, AND WHY
+ *
+ * Four price bands and six size chips were. Eighteen controls stood in
+ * front of a catalogue of twenty things — and the cost of reading
+ * eighteen options, deciding which narrows the thing you cannot yet name,
+ * and pressing it, is higher than the cost of looking at twenty products.
+ * Several bands returned one or two items. The size chips sat above CDs,
+ * vinyl, posters and enamel pins, none of which come in a medium.
+ *
+ * Filtering starts to pay somewhere past fifty or a hundred items. Below
+ * that it is furniture that asks a question the visitor did not have. The
+ * eight category chips, the search field and the sort stay, because each
+ * answers something somebody actually arrives wanting.
+ *
+ * `Filters` still carries `price` and `size` and the catalogue still
+ * honours them, so bringing either back is a matter of rendering the
+ * control again — nothing downstream was thrown away.
+ * --------------------------------------------------------------------- */
 
 export function FilterPanel({
   filters,
   onChange,
-  sizes,
-  counts,
 }: {
   filters: Filters;
   onChange: (next: Filters) => void;
-  /** every size that exists in the catalogue, in run order */
-  sizes: string[];
-  /** how many products each price band would show, from the unfiltered list */
-  counts: Map<string, number>;
 }) {
   const w = useWords("shop");
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
@@ -33,62 +45,7 @@ export function FilterPanel({
 
   return (
     <div className="space-y-8">
-      <fieldset>
-        <legend className="t-label text-mute">{w.filterPrice}</legend>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {PRICE_BANDS.map((b) => {
-            const n = counts.get(b.id) ?? 0;
-            const on = filters.price === b.id;
-            return (
-              <li key={b.id}>
-                <button
-                  type="button"
-                  disabled={n === 0}
-                  aria-pressed={on}
-                  onClick={() => set("price", on ? null : b.id)}
-                  className={`flex h-11 items-center gap-2 px-3 font-ui text-[12px] font-semibold transition-colors duration-300 disabled:opacity-35 ${
-                    on
-                      ? "bg-acid text-accent-text"
-                      : "border border-line text-mute hover:border-acid-type hover:text-text"
-                  }`}
-                >
-                  {bandLabel(w, b)}
-                  <span className="tnum text-[10px] opacity-70">{n}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </fieldset>
-
-      {sizes.length ? (
-        <fieldset>
-          <legend className="t-label text-mute">{w.filterSize}</legend>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {sizes.map((s) => {
-              const on = filters.size === s;
-              return (
-                <li key={s}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => set("size", on ? null : s)}
-                    className={`flex h-11 min-w-11 items-center justify-center px-3 font-ui text-[13px] font-semibold transition-colors duration-300 ${
-                      on
-                        ? "bg-acid text-accent-text"
-                        : "border border-line text-text hover:border-acid-type"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-      ) : null}
-
-      <label className="flex items-center gap-3">
+      <label className="flex min-h-11 items-center gap-3">
         <input
           type="checkbox"
           checked={filters.inStock}
@@ -103,7 +60,7 @@ export function FilterPanel({
         <ul className="mt-3 space-y-2">
           {SORTS.map((s) => (
             <li key={s.id}>
-              <label className="flex items-center gap-3">
+              <label className="flex min-h-11 items-center gap-3">
                 <input
                   type="radio"
                   name="shop-sort-panel"
@@ -136,22 +93,9 @@ export function ActiveFilters({
   onClearAll: () => void;
 }) {
   const w = useWords("shop");
-  const band = PRICE_BANDS.find((b) => b.id === filters.price);
   const chips: { key: string; label: string; clear: () => void }[] = [];
 
   if (categoryLabel) chips.push({ key: "cat", label: categoryLabel, clear: onClearCategory });
-  if (band)
-    chips.push({
-      key: "price",
-      label: bandLabel(w, band),
-      clear: () => onChange({ ...filters, price: null }),
-    });
-  if (filters.size)
-    chips.push({
-      key: "size",
-      label: fill(w.chipSize, { size: filters.size }),
-      clear: () => onChange({ ...filters, size: null }),
-    });
   if (filters.inStock)
     chips.push({
       key: "stock",

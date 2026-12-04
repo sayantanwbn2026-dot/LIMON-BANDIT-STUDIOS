@@ -1,5 +1,5 @@
 import { chapter, type ChapterKey } from "@/data/routes";
-import { site } from "@/data/site";
+import { site, stillDefault, SHIPPED_DEFAULTS } from "@/data/site";
 import { docFrom, lastDocs, listFrom, liveDocs } from "@/cms/live";
 import { HOME_FAQ_LIMIT } from "@/cms/hooks";
 import { images } from "@/generated/images";
@@ -437,6 +437,33 @@ function postalAddress(lines: string[] | undefined) {
   };
 }
 
+/**
+ * Say once, in development, which contact details are still stand-ins.
+ *
+ * The REPLACE comments in data/site.ts are easy to read past, and two of
+ * these values are invisible from the front end — the canonical URL and
+ * the telephone in the structured data — so the only moment they announce
+ * themselves is after launch, when a link preview points at the wrong
+ * domain or a caller gets nothing. This is the warning that arrives while
+ * there is still time to act on it.
+ */
+let warned = false;
+function warnAboutDefaults(doc: { phone?: string; email?: string }, url: string) {
+  if (warned || !import.meta.env?.DEV) return;
+  warned = true;
+  const left = [
+    stillDefault("phone", doc.phone) ? `phone (${SHIPPED_DEFAULTS.phone})` : null,
+    stillDefault("email", doc.email) ? `email (${SHIPPED_DEFAULTS.email})` : null,
+    stillDefault("url", url) ? `url (${SHIPPED_DEFAULTS.url})` : null,
+  ].filter(Boolean);
+  if (left.length === 0) return;
+  console.warn(
+    `[limon] Still the shipped placeholder: ${left.join(", ")}. ` +
+      `The phone is left out of the LocalBusiness structured data until it is real; ` +
+      `the url is used for every canonical tag and og:url.`,
+  );
+}
+
 /** The house itself — name, where it is, how to reach it, what it is. */
 export function houseJsonLd() {
   const docs = lastDocs();
@@ -447,6 +474,7 @@ export function houseJsonLd() {
   const social = docs["global.social"];
   const search = liveSearch();
   const live = liveSite();
+  warnAboutDefaults(site, live.url);
 
   return {
     "@context": "https://schema.org",
@@ -456,7 +484,11 @@ export function houseJsonLd() {
     url: live.url,
     image: absoluteImage(live.ogImage, live.url),
     ...(site.description ? { description: site.description } : {}),
-    ...(site.phone ? { telephone: site.phone } : {}),
+    /* A number nobody answers is worse in a Google card than no number
+     * at all: the card is where people tap to call, and a dead line there
+     * reads as a studio that has closed. Omitted while it is still the
+     * value this repo ships with — see SHIPPED_DEFAULTS. */
+    ...(site.phone && !stillDefault("phone", site.phone) ? { telephone: site.phone } : {}),
     ...(site.email ? { email: site.email } : {}),
     ...(postalAddress(site.address) ? { address: postalAddress(site.address) } : {}),
     ...(search.priceRange?.trim() ? { priceRange: search.priceRange.trim() } : {}),

@@ -51,7 +51,7 @@ export function Footer() {
                 <li key={n.to} className="max-md:border-t max-md:border-line">
                   <Link
                     to={n.to}
-                    className="font-ui text-[14px] text-text transition-colors duration-300 hover:text-acid-type data-[status=active]:text-acid-type"
+                    className="tap font-ui text-[14px] text-text transition-colors duration-300 hover:text-acid-type data-[status=active]:text-acid-type"
                   >
                     {n.label}
                   </Link>
@@ -70,7 +70,7 @@ export function Footer() {
                 <li key={r.artist} className="font-ui text-[14px] text-text">
                   <Link
                     to="/label"
-                    className="transition-colors duration-300 hover:text-acid-type max-md:flex max-md:min-h-11 max-md:items-center"
+                    className="tap transition-colors duration-300 hover:text-acid-type max-md:flex max-md:min-h-11 max-md:items-center"
                   >
                     {r.artist}
                   </Link>
@@ -190,7 +190,11 @@ function FootContact({
     "flex items-start gap-3 transition-colors duration-300 hover:text-acid-type max-md:min-h-11 max-md:py-2.5";
   if (!href) return <div className={cls}>{body}</div>;
   return (
-    <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+    <a
+      href={href}
+      className={`tap ${cls}`}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+    >
       {body}
     </a>
   );

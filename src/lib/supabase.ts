@@ -32,6 +32,111 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
 export const isSupabaseConfigured = Boolean(url && key);
 
+/* ------------------------------------------------------------------ *
+ * STAY SIGNED IN
+ *
+ * Supabase keeps the session wherever its storage adapter puts it, and
+ * refreshes the token for as long as it can find one. So "remember me" is
+ * not a flag Supabase has — it is a choice of cupboard:
+ *
+ *   localStorage   survives the browser closing. The visitor comes back
+ *                  tomorrow already signed in. This is the default,
+ *                  because on a shop the alternative is making somebody
+ *                  prove who they are before every single basket.
+ *
+ *   sessionStorage dies with the tab. For a shared or borrowed machine,
+ *                  which is the entire reason the box exists.
+ *
+ * The flag itself always lives in localStorage — it has to outlive the
+ * tab to mean anything, and it is a preference, not a credential.
+ *
+ * Every access is wrapped: in a private window, with site data blocked,
+ * or inside a thumbnail capture, touching either store throws, and an
+ * auth client that throws on read is an unusable site rather than a
+ * signed-out one.
+ * ------------------------------------------------------------------ */
+
+const REMEMBER_KEY = "lb.auth.remember";
+
+/** Supabase names its session key `sb-<project-ref>-auth-token`. */
+const isAuthKey = (k: string) => k.startsWith("sb-") && k.includes("auth-token");
+
+function safe<T>(run: () => T, fallback: T): T {
+  try {
+    return run();
+  } catch {
+    return fallback;
+  }
+}
+
+/** Should this browser keep the session after the tab closes? Default yes. */
+export function isRemembered(): boolean {
+  if (typeof window === "undefined") return true;
+  return safe(() => window.localStorage.getItem(REMEMBER_KEY) !== "0", true);
+}
+
+/**
+ * Set the preference, and move any session that already exists into the
+ * store it now belongs in.
+ *
+ * Without the move, unticking the box after signing in would leave the old
+ * copy sitting in localStorage: the next write would go to sessionStorage
+ * while the browser went on finding the stale one at the next visit, and
+ * the visitor would stay signed in on a machine where they had explicitly
+ * asked not to be. That is the one failure of this control that actually
+ * matters.
+ */
+export function setRemembered(on: boolean): void {
+  if (typeof window === "undefined") return;
+  if (isRemembered() === on) {
+    safe(() => window.localStorage.setItem(REMEMBER_KEY, on ? "1" : "0"), undefined);
+    return;
+  }
+  safe(() => {
+    const from = on ? window.sessionStorage : window.localStorage;
+    const to = on ? window.localStorage : window.sessionStorage;
+    const moving: [string, string][] = [];
+    for (let i = 0; i < from.length; i++) {
+      const k = from.key(i);
+      if (!k || !isAuthKey(k)) continue;
+      const v = from.getItem(k);
+      if (v !== null) moving.push([k, v]);
+    }
+    for (const [k, v] of moving) {
+      to.setItem(k, v);
+      from.removeItem(k);
+    }
+    window.localStorage.setItem(REMEMBER_KEY, on ? "1" : "0");
+  }, undefined);
+}
+
+/**
+ * One adapter, asked fresh on every call which cupboard is in use — so a
+ * visitor who changes their mind mid-session is obeyed from the next write
+ * onward rather than at the next page load.
+ *
+ * `removeItem` clears BOTH, always: signing out has to mean signed out
+ * wherever the token happens to be.
+ */
+const authStorage = {
+  getItem(k: string) {
+    return safe(
+      () => (isRemembered() ? window.localStorage : window.sessionStorage).getItem(k),
+      null,
+    );
+  },
+  setItem(k: string, v: string) {
+    safe(
+      () => (isRemembered() ? window.localStorage : window.sessionStorage).setItem(k, v),
+      undefined,
+    );
+  },
+  removeItem(k: string) {
+    safe(() => window.localStorage.removeItem(k), undefined);
+    safe(() => window.sessionStorage.removeItem(k), undefined);
+  },
+};
+
 let clientPromise: Promise<SupabaseClient | null> | null = null;
 
 export function getSupabase(): Promise<SupabaseClient | null> {
@@ -47,6 +152,9 @@ export function getSupabase(): Promise<SupabaseClient | null> {
           auth: {
             persistSession: true,
             autoRefreshToken: true,
+            /* See STAY SIGNED IN above: localStorage or sessionStorage,
+             * decided per call by the visitor's own choice. */
+            storage: authStorage,
             /* Left on, but it can no longer be what saves us: this module is
              * imported dynamically, so by the time the client exists the
              * router has already stripped the URL it would have read. The

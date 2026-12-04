@@ -8,7 +8,8 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   // src/generated is written by scripts/, not by hand — linting it just
   // reports on the generator's output formatting
-  { ignores: ["dist", ".output", ".vinxi", "src/generated", "src/routeTree.gen.ts"] },
+  /* `*.local` matches .gitignore: local-only working folders (the showreel source) */
+  { ignores: ["dist", ".output", ".vinxi", "src/generated", "src/routeTree.gen.ts", "**/*.local"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

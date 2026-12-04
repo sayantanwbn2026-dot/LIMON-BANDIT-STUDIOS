@@ -68,25 +68,41 @@ export type HomeSectionKey =
   | "join"
   | "cta";
 
+/*
+ * FOUR OF THESE SHIP OFF, AND THAT IS A JUDGEMENT, NOT AN OVERSIGHT.
+ *
+ * Thirteen sections ran to sixteen and a half screens, which is about
+ * twice what anyone holds in their head at once. Four of them earned
+ * the least and repeated the most: the studio-facts band and the
+ * headline numbers are the same claim counted twice, the testimonials
+ * say what the work on the page already shows, and the mailing-list
+ * block asks for an email the footer and the closing call to action
+ * are already asking for.
+ *
+ * Nothing is deleted. Each is one switch away in the admin, under Home
+ * page order — and a database that already has a saved order keeps
+ * whatever it was saved with, so on a live site these four are turned
+ * off there rather than here.
+ */
 export const HOME_SECTIONS: { key: HomeSectionKey; label: string; on: boolean; phone: boolean }[] =
   [
     { key: "featured", label: "Featured — the three cards", on: true, phone: true },
-    { key: "proof", label: "Studio facts and partners", on: true, phone: true },
+    { key: "proof", label: "Studio facts and partners", on: false, phone: true },
     { key: "services", label: "What we run — the four operations", on: false, phone: true },
     { key: "bento", label: "What's inside — track, tee, room", on: false, phone: true },
     { key: "rooms", label: "The rooms", on: true, phone: true },
     { key: "tees", label: "The tee rail", on: true, phone: true },
     { key: "film", label: "The film (opens as you scroll)", on: true, phone: false },
     { key: "estimator", label: "What it costs — the rate estimator", on: false, phone: true },
-    { key: "numbers", label: "Headline numbers", on: true, phone: false },
+    { key: "numbers", label: "Headline numbers", on: false, phone: false },
     { key: "roster", label: "The roster", on: true, phone: true },
     { key: "drops", label: "From the shop", on: true, phone: true },
     { key: "wall", label: "The wall — photographs", on: false, phone: true },
     { key: "process", label: "How a session runs", on: false, phone: true },
-    { key: "testimonials", label: "The roster talks", on: true, phone: false },
+    { key: "testimonials", label: "The roster talks", on: false, phone: false },
     { key: "journal", label: "From the journal", on: false, phone: true },
     { key: "faq", label: "Questions", on: true, phone: true },
-    { key: "join", label: "Join the list", on: true, phone: true },
+    { key: "join", label: "Join the list", on: false, phone: true },
     { key: "cta", label: "Closing call to action", on: true, phone: false },
   ];
 

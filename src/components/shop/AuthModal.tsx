@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Modal } from "@/components/lb/Modal";
 import { Field, FormNotice, SubmitButton } from "@/components/lb/Field";
 import { useAuth, type AuthMode } from "@/lib/auth";
+import { isRemembered, setRemembered } from "@/lib/supabase";
 import { setAuthWords } from "@/lib/auth-words";
 import { EMAIL_DELIVERS } from "@/lib/auth-mode";
 import { useWords } from "@/cms/hooks";
@@ -69,6 +70,12 @@ export function AuthModal() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  /* Read once, from the browser rather than from a default, so somebody who
+   * unticked it last time finds it still unticked. */
+  const [remember, setRemember] = useState(true);
+  useEffect(() => {
+    setRemember(isRemembered());
+  }, []);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -207,6 +214,8 @@ export function AuthModal() {
     setBusy(true);
     try {
       /* ---- the default door: email, then a code ---- */
+      setRemembered(remember);
+
       if (mode === "signin") {
         /* Straight to the screen that matches what the email will hold. A
          * link template and a code box is a dead end — a field the visitor
@@ -360,6 +369,11 @@ export function AuthModal() {
             onClick={async () => {
               setBusy(true);
               setNotice(null);
+              /* Written before we leave for Google, because we do not come
+               * back to this component — the redirect lands on a fresh page
+               * and the session is installed before anything here renders
+               * again. The flag is in localStorage, so it survives the trip. */
+              setRemembered(remember);
               const res = await signInWithGoogle();
               /* On success the browser is already leaving for Google; only
                * a failure comes back here to be reported. */
@@ -463,6 +477,35 @@ export function AuthModal() {
             autoComplete="tel"
             hint={w.phoneHint}
           />
+        ) : null}
+
+        {/* STAY SIGNED IN.
+         *
+         * On by default, and deliberately: this is a shop, and the
+         * alternative is asking somebody to prove who they are before
+         * every basket. The box is here for the case it is actually for —
+         * a shared machine, a borrowed laptop, a cybercafé — where the
+         * visitor knows something the site cannot.
+         *
+         * It governs the Google button above as well, which is why it sits
+         * outside the password doors but inside the form: one control, one
+         * promise, whichever way you came in. */}
+        {mode === "signin" || mode === "password" || mode === "signup" ? (
+          <label className="flex items-start gap-3">
+            <input
+              id="auth-remember"
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="mt-[3px] h-5 w-5 shrink-0 accent-[color:var(--accent)]"
+            />
+            <span className="min-w-0">
+              <span className="block font-ui text-[14px] text-text">{w.rememberMe}</span>
+              <span className="mt-1 block font-ui text-[12px] leading-[1.5] text-mute">
+                {w.rememberHelp}
+              </span>
+            </span>
+          </label>
         ) : null}
 
         {notice ? <FormNotice tone={notice.tone}>{notice.text}</FormNotice> : null}
@@ -589,7 +632,7 @@ function Switch({
       <button
         type="button"
         onClick={onClick}
-        className="font-semibold text-text transition-colors duration-300 hover:text-acid-type"
+        className="tap font-semibold text-text transition-colors duration-300 hover:text-acid-type"
       >
         <span className="wipe-underline">{label}</span>
       </button>

@@ -35,7 +35,45 @@ export type LookDoc = {
   grain?: boolean;
   cursor?: boolean;
   smooth?: boolean;
+  /** how far the smooth scroll is allowed to lag your hand */
+  weight?: ScrollWeight;
+  /** sections arriving from depth as you reach them */
+  depth?: boolean;
+  /** sections that hold the page for a beat before letting it go */
+  holds?: boolean;
 };
+
+export type ScrollWeight = "light" | "standard" | "heavy";
+
+/**
+ * How closely the page follows your hand.
+ *
+ * Lenis eases the real scroll position toward where your wheel or finger
+ * asked it to be, and this is the fraction of that gap it closes every
+ * frame.
+ * Higher is tighter. Lower is heavier, and past a point it stops reading
+ * as weight and starts reading as lag — which is the most common reason a
+ * smooth-scrolled site gets described as broken.
+ *
+ * Standard is Lenis's own default. Light is nearly the browser's own
+ * scroll with the edge taken off. Heavy is the cinematic setting, and the
+ * first thing to turn down if anything feels disconnected.
+ */
+export const SCROLL_LERP: Record<ScrollWeight, number> = {
+  /* Barely eased — the page stops with the hand, with the hard edge off. */
+  light: 0.28,
+  /* The default when somebody does switch it on. */
+  standard: 0.18,
+  /* As slow as this should ever be. Past here it reads as lag, and the
+   * measurement above is what that costs. */
+  heavy: 0.12,
+};
+
+/** The lerp for a stored weight, falling back to standard. */
+export function scrollLerp(doc: LookDoc | undefined) {
+  const w = doc?.weight;
+  return w && w in SCROLL_LERP ? SCROLL_LERP[w] : SCROLL_LERP.standard;
+}
 
 /**
  * "#E9FF00", "e9ff00", "#ef0" → "#e9ff00". Anything else → null.

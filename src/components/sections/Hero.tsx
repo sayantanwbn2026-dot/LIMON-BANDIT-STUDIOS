@@ -3,10 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { GridRules, BoundaryRule } from "@/components/lb/GridRules";
 import { MarginNotes } from "@/components/lb/Section";
-import { afterPreloader, ensureGsap, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
+import { afterPreloader, ensureGsap, prefersReducedMotion } from "@/lib/motion";
 import { HeroMascot } from "@/components/lb/HeroMascot";
 import { useHomeHero, useWords, useChapter } from "@/cms/hooks";
-import { fitWordToMeasure, type WordFit } from "@/lib/fit-word";
+import { fitWordToMeasure, prefitFontSize, type WordFit } from "@/lib/fit-word";
 
 /* outside-in stagger order for the entrance: B,T then A,I then N,D */
 const fromEdge = (i: number, n: number) => Math.min(i, n - 1 - i);
@@ -40,7 +40,8 @@ export function Hero() {
   const limonWrapRef = useRef<HTMLDivElement>(null);
   const limonRef = useRef<HTMLDivElement>(null);
   const stationsRef = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState<WordFit>({ size: 220, shift: 0 });
+  /* null until measured — see prefitFontSize */
+  const [fit, setFit] = useState<WordFit | null>(null);
   /* The poster reads the home row of Page titles & SEO — "LIMON" spread
    * across the measure, "BANDIT" fitted under it — the same fields every
    * chapter hero's lockup reads, so renaming the house is a CMS edit. */
@@ -182,18 +183,13 @@ export function Hero() {
       if (stationsRef.current) tl.to(stationsRef.current, { opacity: 0, duration: 0.25 }, 0);
     });
 
-    /* Trigger positions depend on final layout: fonts swap, the mascot
-     * decodes, and the preloader releases scroll — refresh after each. */
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
-    window.addEventListener("lb:loaded", refresh);
-    if (typeof document !== "undefined" && "fonts" in document) {
-      document.fonts.ready.then(refresh).catch(() => {});
-    }
+    /* Trigger positions depend on the final layout — fonts swapping, the
+     * mascot decoding, the preloader releasing scroll — and this used to
+     * refresh after each of those itself. ScrollSync does it for the whole
+     * site now, including the pages that have no hero, so there is nothing
+     * left to do here. */
 
     return () => {
-      window.removeEventListener("load", refresh);
-      window.removeEventListener("lb:loaded", refresh);
       mm.revert();
     };
   }, []);
@@ -288,7 +284,7 @@ export function Hero() {
       >
         <div ref={lockupRef} className="flex flex-col items-center">
           <div className="shell w-full">
-            <div ref={measureRef} className="w-full">
+            <div ref={measureRef} className="w-full" style={{ containerType: "inline-size" }}>
               <h1 className="m-0 w-full">
                 <span
                   data-hero-measure
@@ -332,9 +328,9 @@ export function Hero() {
                     ref={wordRef}
                     className="inline-block whitespace-nowrap font-display font-extrabold uppercase"
                     style={{
-                      fontSize: fit.size,
+                      fontSize: fit ? fit.size : prefitFontSize(chapter.poster.word),
                       letterSpacing: "-0.045em",
-                      marginLeft: `${fit.shift}em`,
+                      marginLeft: fit ? `${fit.shift}em` : 0,
                       lineHeight: 0.82,
                     }}
                   >
@@ -401,7 +397,11 @@ export function Hero() {
         className="absolute inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom,0px))] z-[7]"
       >
         <div className="shell">
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-end">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            {/* bottom-left: what the house is, for somebody who has only
+                just learned its name. See the note on the CMS field. */}
+            <HeroLine />
+
             {/* bottom-right */}
             <div data-hero-station className="md:text-right">
               {/* Full-bleed on a phone. A 240px box pinned to one corner left
@@ -440,6 +440,44 @@ export function Hero() {
  * GSAP-driven file and a hook belongs at the top of the thing that needs it,
  * not threaded through 200 lines of timeline setup.
  */
+/**
+ * The one sentence on the opening screen.
+ *
+ * Its own component for the same reason HeroCta is: it reads a CMS
+ * document, and the hero's timeline setup does not want a subscription
+ * threaded through it.
+ */
+/**
+ * The house line, when nobody has written one yet.
+ *
+ * `useDoc` returns a stored document whole rather than merged over the
+ * seed — which is right, because merging would resurrect a field an editor
+ * had deliberately emptied. It also means a document saved before this
+ * field existed has no line in it at all, and every site already running
+ * is in exactly that state.
+ *
+ * So the two empty cases are told apart. The key missing means nobody has
+ * ever been asked: show the house's own sentence. An empty string means
+ * somebody cleared the box on purpose: show nothing, and leave the opening
+ * screen as the logo and the button.
+ */
+const HOUSE_LINE =
+  "Four recording rooms, an independent label, and a merch line printed in Kolkata.";
+
+function HeroLine() {
+  const hero = useHomeHero();
+  const line = hero.standfirst === undefined ? HOUSE_LINE : hero.standfirst.trim();
+  if (!line) return null;
+  return (
+    <p
+      data-hero-station
+      className="max-w-[34ch] font-ui text-[14px] leading-[1.5] text-mute md:text-[15px]"
+    >
+      {line}
+    </p>
+  );
+}
+
 function HeroCta() {
   const hero = useHomeHero();
   const w = useWords("home");
@@ -447,15 +485,19 @@ function HeroCta() {
   const label = hero.cta || w.heroCtaFallback;
   const external = /^https?:\/\//i.test(to);
 
+  /* Solid acid at rest. It was an outline that filled on hover, which made
+   * the one action on the landing page its quietest control — and on a
+   * touch screen, with no hover, it never filled at all. Every other primary
+   * action on the site is acid; the first one should be too. */
   const shell =
-    "group fill-acid inline-flex h-[56px] w-full items-center justify-between border border-line bg-transparent transition-colors duration-300 md:h-[54px] md:w-[240px]";
+    "group inline-flex h-[56px] w-full items-center justify-between bg-acid transition-colors duration-300 hover:bg-acid-dim md:h-[54px] md:w-[240px]";
 
   const body = (
     <>
-      <span className="pl-6 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-text">
+      <span className="pl-6 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-accent-text">
         {label}
       </span>
-      <ArrowRight size={16} className="lb-arrow mr-6 text-text" />
+      <ArrowRight size={16} className="lb-arrow mr-6 text-accent-text" />
     </>
   );
 

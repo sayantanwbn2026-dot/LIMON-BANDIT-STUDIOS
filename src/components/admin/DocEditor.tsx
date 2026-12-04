@@ -163,6 +163,7 @@ export function DocEditor({
               fields: collection.fields,
               titleField: collection.titleField,
               itemNoun: collection.itemNoun,
+              max: collection.max,
             }}
             value={Array.isArray(draft) ? (draft as Record<string, unknown>[]) : []}
             onChange={(v) => setDraft(v)}

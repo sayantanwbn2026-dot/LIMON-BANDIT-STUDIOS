@@ -575,21 +575,41 @@
  * `.tap-area` is the same layer for a control that is already positioned —
  * a button floated over a photograph is `absolute`, and `.tap` would knock
  * it back into the flow with `position: relative`. */
+/* EVERY POINTER GETS A TARGET, NOT ONLY THUMBS.
+ *
+ * This hit area used to exist only under `(pointer: coarse)`, on the
+ * reasoning that a mouse is precise and a finger is not. True, and not the
+ * whole of it: WCAG 2.2 asks for 24px on every pointer, because precision
+ * is not the only thing that varies — a trackpad on a train, a trembling
+ * hand and a head-pointer all aim with a mouse cursor. Measured before
+ * this: twelve links on the front page and five on the contact page stood
+ * 17 to 20px tall.
+ *
+ * 24px for a mouse, 44px for a thumb. The layer is a centred `::before`,
+ * so it grows the area you can hit without moving a single pixel of what
+ * you can see. */
+a:has(> .wipe-underline),
+.tap {
+  position: relative;
+}
+a:has(> .wipe-underline)::before,
+.tap::before,
+.tap-area::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  translate: -50% -50%;
+}
+
 @media (pointer: coarse) {
-  a:has(> .wipe-underline),
-  .tap {
-    position: relative;
-  }
   a:has(> .wipe-underline)::before,
   .tap::before,
   .tap-area::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
-    translate: -50% -50%;
   }
 }
 

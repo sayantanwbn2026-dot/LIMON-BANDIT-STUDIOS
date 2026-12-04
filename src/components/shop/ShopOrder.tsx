@@ -3,8 +3,7 @@ import { Accordion } from "@/components/lb/Accordion";
 import { BoundaryRule, GridRules } from "@/components/lb/GridRules";
 import { Eyebrow } from "@/components/lb/Section";
 import { useFaqByTopic, useSection, useShipping, useSite, useWords } from "@/cms/hooks";
-import { getLenis } from "@/lib/smooth";
-import { prefersReducedMotion } from "@/lib/motion";
+import { scrollToTarget } from "@/lib/smooth";
 import { SHIPPING_SEED } from "@/cms/seeds";
 import { fill } from "@/cms/words";
 
@@ -74,10 +73,9 @@ export function ShopOrder() {
                 href="#catalogue"
                 onClick={(e) => {
                   const target = document.getElementById("catalogue");
-                  const lenis = getLenis();
-                  if (!target || !lenis || prefersReducedMotion()) return;
+                  if (!target) return;
                   e.preventDefault();
-                  lenis.scrollTo(target, { offset: -80 });
+                  scrollToTarget(target, { offset: -80 });
                 }}
                 className="group flex h-[56px] items-center justify-between gap-6 bg-acid px-8 transition-colors duration-300 hover:bg-acid-dim"
               >

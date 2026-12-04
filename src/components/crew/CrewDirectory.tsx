@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { BoundaryRule, GridRules } from "@/components/lb/GridRules";
 import { Eyebrow } from "@/components/lb/Section";
 import { disciplines, type Discipline } from "@/data/crew";
+import { disciplineLabel } from "@/lib/crew-words";
 import { useCrew, useSection, useWords } from "@/cms/hooks";
 import { fill } from "@/cms/words";
 
@@ -74,7 +75,7 @@ export function CrewDirectory() {
                     : "border border-line text-mute hover:border-acid-type hover:text-text"
                 }`}
               >
-                {f === "All" ? w.directoryAll : f}
+                {f === "All" ? w.directoryAll : disciplineLabel(w, f)}
               </button>
             );
           })}
@@ -83,7 +84,7 @@ export function CrewDirectory() {
         <p aria-live="polite" className="t-label mt-6 text-mute">
           {fill(filter === "All" ? w.directoryCountAll : w.directoryCountOne, {
             count: String(shown.length).padStart(2, "0"),
-            discipline: filter,
+            discipline: filter === "All" ? w.directoryAll : disciplineLabel(w, filter),
           })}
         </p>
 

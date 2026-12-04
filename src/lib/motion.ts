@@ -7,6 +7,46 @@ export function ensureGsap() {
   if (typeof window === "undefined") return null;
   if (!registered) {
     gsap.registerPlugin(ScrollTrigger);
+
+    /**
+     * EVERY PIN ON THIS SITE HOLDS WITH `position: fixed`.
+     *
+     * ScrollTrigger picks between two ways of pinning. With
+     * `pinType: "fixed"` the browser holds the element against the
+     * viewport and there is nothing to re-apply as you scroll. With
+     * `pinType: "transform"` it fakes it: on every update it translates
+     * the element down by exactly as far as you have scrolled, so it only
+     * LOOKS pinned if that translate lands in the same frame as the scroll
+     * that caused it.
+     *
+     * It chooses transform whenever the scrolling container has an
+     * overflow other than `visible` — and this site's body carries
+     * `overflow-x: hidden` as its horizontal-overflow guard, which is
+     * enough to trip that test. So every pinned section was being faked.
+     *
+     * With Lenis moving the scroll position from its own loop, that fake
+     * cannot keep up: measured on the drop rail, the section slid 445px
+     * off the top of the screen over three hundred pixels of scroll and
+     * then snapped 1212px back down in one step. Pinned, by the
+     * arithmetic; visibly broken, on the screen. It is the single worst
+     * thing the scrolling on this page does.
+     *
+     * The test that made it choose transform is about scrollers that are
+     * elements, where a fixed child would not move with the scroller. The
+     * scroller here is the document — `document.scrollingElement` is
+     * `html`, whose overflow is `visible` — and nothing above any pinned
+     * section carries a transform, filter or containment that would
+     * re-base a fixed child (checked, at the time of writing, for all
+     * four of them; ScrollDepth's note says why pinned sections are kept
+     * out of its wrappers). So fixed is both correct and the only one
+     * that holds.
+     *
+     * Set here rather than per trigger because a pin that silently falls
+     * back to the broken mode is exactly the bug this is fixing, and the
+     * next pinned section anybody adds should not have to know.
+     */
+    ScrollTrigger.defaults({ pinType: "fixed" });
+
     registered = true;
   }
   return gsap;

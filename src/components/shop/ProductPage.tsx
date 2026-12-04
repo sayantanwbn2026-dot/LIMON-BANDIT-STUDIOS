@@ -1,22 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Banknote,
-  Check,
-  ChevronDown,
-  Heart,
-  Minus,
-  Plus,
-  RotateCcw,
-  Share2,
-  Truck,
-} from "lucide-react";
+import { Banknote, Check, ChevronDown, Heart, Minus, Plus, RotateCcw, Truck } from "lucide-react";
 import { BoundaryRule, GridRules } from "@/components/lb/GridRules";
 import { Button } from "@/components/lb/Button";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { inr } from "@/lib/money";
+import { scrollToTarget } from "@/lib/smooth";
 import {
   useOffers,
   useProducts,
@@ -147,8 +138,11 @@ export function ProductPage({ product }: { product: Product }) {
   const askForSize = useCallback(() => {
     if (!sizeMissing) return false;
     setNudge(true);
+    /* Centred, through the scroller: `scrollIntoView` with a smooth
+     * behaviour is the browser animating the same scroll position Lenis is
+     * animating, and they cancel each other out. */
     const box = sizeRef.current;
-    box?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (box) scrollToTarget(box, { offset: -(window.innerHeight - box.offsetHeight) / 2 });
     box?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
     window.setTimeout(() => setNudge(false), 1800);
     return true;
@@ -167,40 +161,6 @@ export function ProductPage({ product }: { product: Product }) {
       });
       window.setTimeout(() => setAdded(false), 4000);
     });
-  };
-
-  const buyNow = () => {
-    if (gone || askForSize()) return;
-    gated(w.signInToCheckout, () => {
-      cart.add(product.id, needsSize ? size : null, qty);
-      void navigate({ to: "/checkout" });
-    });
-  };
-
-  const share = async () => {
-    const url = window.location.href;
-    const data = {
-      title: product.title,
-      text: fill(w.shareText, { title: product.title, price: inr(product.price) }),
-      url,
-    };
-    try {
-      /* The native sheet where there is one (every phone), the clipboard
-       * where there is not (most desktops). */
-      if (navigator.share) await navigator.share(data);
-      else {
-        await navigator.clipboard.writeText(url);
-        toast.ok(c.linkCopied);
-      }
-    } catch (e) {
-      /* A cancelled share is not a failure and must not be reported as
-       * one — the native sheet throws AbortError when you dismiss it.
-       * Everything else IS a failure: a clipboard write can be refused
-       * outright (permissions, an insecure context), and swallowing that
-       * leaves someone pressing Share and getting silence forever. */
-      if (e instanceof DOMException && e.name === "AbortError") return;
-      toast.error(c.copyFailed);
-    }
   };
 
   return (
@@ -239,8 +199,18 @@ export function ProductPage({ product }: { product: Product }) {
               </h1>
 
               {ratings.count > 0 ? (
+                /* The href stays, so this is still a real link — middle-click
+                   and open-in-new-tab keep working — and the handler only
+                   takes over when it can do better. Without it the browser
+                   jumps the page out from under the smooth scroller. */
                 <a
                   href="#reviews"
+                  onClick={(e) => {
+                    const target = document.getElementById("reviews");
+                    if (!target) return;
+                    e.preventDefault();
+                    scrollToTarget(target, { offset: -90 });
+                  }}
                   className="tap mt-4 inline-flex items-center gap-2 font-ui text-[13px] text-mute hover:text-text"
                 >
                   <Stars value={ratings.average} />
@@ -386,26 +356,19 @@ export function ProductPage({ product }: { product: Product }) {
                   gone={gone}
                   added={added}
                   onAdd={addToCart}
-                  onBuy={buyNow}
                   onViewCart={() => cart.setOpen(true)}
                 />
               </div>
 
-              {/* On a phone the basket lives in the bar pinned to the bottom
-               * edge, so the only button missing from the flow is the other
-               * path — and putting a second acid button here would mean two
-               * of them on screen at once, which is one too many. */}
-              {!gone ? (
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  full
-                  onClick={buyNow}
-                  className="mt-8 lg:hidden"
-                >
-                  {w.buyNow}
-                </Button>
-              ) : null}
+              {/* ONE WAY TO BUY.
+               *
+               * "Buy now" stood here, and again in the buy block, beside
+               * "Add to basket" — two buttons, both primary in everything
+               * but colour, both ending at the same checkout. Every
+               * visitor had to work out the difference before pressing
+               * either, and the difference was one page of scrolling.
+               * A decision with no consequence is a decision that should
+               * not have been asked for. */}
 
               {/* The three things that decide the sale once the price is
                * read, together in one strip rather than scattered down the
@@ -435,14 +398,6 @@ export function ProductPage({ product }: { product: Product }) {
                     className={`${saved && user ? "fill-acid text-acid" : ""} ${justSaved ? "lb-pop" : ""}`}
                   />
                   {saved && user ? w.saved : w.saveForLater}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void share()}
-                  className="tap inline-flex items-center gap-2 font-ui text-[13px] text-mute transition-colors duration-300 hover:text-text"
-                >
-                  <Share2 size={15} />
-                  {w.share}
                 </button>
               </div>
 
@@ -574,13 +529,11 @@ function BuyButtons({
   gone,
   added,
   onAdd,
-  onBuy,
   onViewCart,
 }: {
   gone: boolean;
   added: boolean;
   onAdd: () => void;
-  onBuy: () => void;
   onViewCart: () => void;
 }) {
   const w = useWords("product");
@@ -605,9 +558,6 @@ function BuyButtons({
           {w.addToBasket}
         </Button>
       )}
-      <Button variant="secondary" size="lg" full onClick={onBuy}>
-        {w.buyNow}
-      </Button>
     </div>
   );
 }

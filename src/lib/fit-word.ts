@@ -20,6 +20,72 @@
  * rule instead.
  */
 
+/**
+ * Sora 800 advance widths, in em — measured once in the browser with the
+ * display face loaded (canvas, 1000px, no tracking).
+ *
+ * WHY THIS EXISTS: the hero words are fitted by measurement after
+ * hydration, so the server could only render them at a guessed size —
+ * 120px in the chapter lockups, 220px on the home poster — and the real
+ * size arrived a frame later. That jump was the page's layout shift:
+ * 0.085–0.114 on the home page and 0.10 on the journal, against a "good"
+ * threshold of 0.1. Dividing the container's width (`100cqw`) by the
+ * word's width in em lands within a few per cent of the measured fit
+ * before any script runs, so the refit nudges instead of jumping.
+ */
+const SORA_800_EM: Record<string, number> = {
+  A: 0.79,
+  B: 0.696,
+  C: 0.802,
+  D: 0.778,
+  E: 0.592,
+  F: 0.56,
+  G: 0.833,
+  H: 0.798,
+  I: 0.338,
+  J: 0.644,
+  K: 0.777,
+  L: 0.562,
+  M: 0.988,
+  N: 0.885,
+  O: 0.864,
+  P: 0.676,
+  Q: 0.864,
+  R: 0.74,
+  S: 0.659,
+  T: 0.626,
+  U: 0.771,
+  V: 0.75,
+  W: 1.08,
+  X: 0.73,
+  Y: 0.658,
+  Z: 0.645,
+  "0": 0.769,
+  "1": 0.43,
+  "2": 0.636,
+  "3": 0.638,
+  "4": 0.682,
+  "5": 0.651,
+  "6": 0.696,
+  "7": 0.618,
+  "8": 0.677,
+  "9": 0.696,
+  " ": 0.204,
+  "&": 0.745,
+  "·": 0.276,
+  "-": 0.51,
+};
+
+/** CSS font-size that makes `text` span its container before measurement. */
+export function prefitFontSize(text: string, trackingEm = -0.045): string {
+  let em = 0;
+  for (const ch of text.toUpperCase()) em += (SORA_800_EM[ch] ?? 0.7) + trackingEm;
+  /* the last glyph's tracking is not visible ink; and the measured fit
+   * spans the ink, which sits slightly inside the advances */
+  em = Math.max(0.5, em - trackingEm - 0.04);
+  return `calc(100cqw / ${em.toFixed(3)})`;
+}
+
 export type WordFit = {
   /** font size in px */
   size: number;

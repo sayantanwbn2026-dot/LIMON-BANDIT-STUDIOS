@@ -7,7 +7,7 @@ import { ensureGsap, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
 import { useFilm, useSection, useWords } from "@/cms/hooks";
 
 /**
- * A night in Room A — the film, opening to full screen as you scroll.
+ * The home film — the house reel, opening to full screen as you scroll.
  *
  * The frame starts as a window in the page and is pulled open to the full
  * viewport by scroll position, then closes again on the way out. It plays
@@ -28,7 +28,7 @@ import { useFilm, useSection, useWords } from "@/cms/hooks";
  * index.tsx alongside Hero, ThreeWaysIn, DropRail and Services.
  *
  * WHEN THERE IS NO FILM YET
- * The video and its still come from the CMS ("Room A film" on the home
+ * The video and its still come from the CMS ("Home film" on the home
  * page). With no video set, the still carries the frame on its own and the
  * play/mute controls are not drawn — there is nothing for them to act on.
  * It used to point at a hard-coded /video/room-a.mp4 that did not exist,
@@ -147,7 +147,7 @@ export function RoomFilm() {
 
   return (
     <section className="relative w-full bg-surface-deep">
-      <MarginNotes index="08" name="Room A Film" />
+      <MarginNotes index="08" name="House Reel" />
 
       {/* The header sits on the page, above the film — not on it.
        *
@@ -191,7 +191,12 @@ export function RoomFilm() {
           <div ref={stage} className="absolute inset-0" style={{ clipPath: CLOSED }}>
             <video
               ref={video}
-              className="h-full w-full object-cover"
+              /* contain, not cover: the house reel sets type and UI right out to
+               * the 16:9 edges, and cover would crop them on anything narrower —
+               * a portrait phone kept only the middle third. The film's ground is
+               * the same #050505 as this stage, so the bars are invisible, and a
+               * 16:9 screen is still filled edge to edge. */
+              className="h-full w-full object-contain"
               poster={poster}
               muted={muted}
               loop
@@ -207,7 +212,7 @@ export function RoomFilm() {
              * slate, no title. The film is the content and it plays clean.
              *
              * The section keeps its aria-label, so it is still announced as
-             * "A night in Room A" even though nothing says so on screen; the
+             * "The Limon Bandit house reel" even though nothing says so on screen; the
              * name was never carrying information the picture did not. */}
 
             {/* Controls only. An autoplaying film has to be stoppable, so

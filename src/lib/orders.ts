@@ -302,6 +302,17 @@ export const submitOrder = createServerFn({ method: "POST" })
        * behaviour rather than a refused order. */
       console.error("reserve_stock failed — order continues without it", reserveError);
     } else if (reserved && (reserved as { ok?: boolean }).ok === false) {
+      /* The guards in 20261204_stock_guards.sql refuse before looking at
+       * stock: a signed-out caller, an absurd basket, or a ninth checkout
+       * attempt inside the hour. None of those is a sell-out, so none of
+       * them should say so. */
+      const refused = (reserved as { error?: string }).error;
+      if (refused === "rate_limited")
+        throw new Error(
+          "Too many checkout attempts in the last hour. Wait a little and try again, or write to us and we will place it for you.",
+        );
+      if (refused)
+        throw new Error("That basket could not be reserved. Check the quantities and try again.");
       const short = (reserved as { shortages?: { title?: string; available?: number }[] })
         .shortages;
       const first = short?.[0];
@@ -316,10 +327,26 @@ export const submitOrder = createServerFn({ method: "POST" })
     const stockTaken =
       !reserveError && (reserved as { applied?: boolean } | null)?.applied === true;
 
+    /* Putting stock back is admin/service-role only (release_stock adds
+     * stock, so a shopper must not be able to call it). This rollback runs
+     * on the server, so it uses the service role when the deploy has one;
+     * without it the release is refused and the catalogue reads low by this
+     * basket until an admin corrects it — logged, never silent. */
     const giveStockBack = async () => {
       if (!stockTaken) return;
-      const { error } = await asUser.rpc("release_stock", { items: reserveLines });
-      if (error) console.error("release_stock failed — stock may read low", error);
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const url =
+        process.env.VITE_SUPABASE_URL || (import.meta.env.VITE_SUPABASE_URL as string | undefined);
+      let client = asUser;
+      if (serviceKey && url) {
+        const { createClient } = await import("@supabase/supabase-js");
+        client = createClient(url, serviceKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        }) as unknown as typeof asUser;
+      }
+      const { data: released, error } = await client.rpc("release_stock", { items: reserveLines });
+      if (error || (released as { ok?: boolean } | null)?.ok === false)
+        console.error("release_stock refused — stock may read low", error ?? released);
     };
 
     let inserted = await asUser

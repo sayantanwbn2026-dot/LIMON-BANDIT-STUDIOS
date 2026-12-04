@@ -19,7 +19,7 @@ import {
 import { useProducts, useSection, type ProductDoc as Product, useWords } from "@/cms/hooks";
 import { readRecent } from "@/lib/recent";
 import { fill } from "@/cms/words";
-import { categoryLabel, sortLabel } from "@/lib/shop-words";
+import { categoryLabel, categoryNote, sortLabel } from "@/lib/shop-words";
 
 /**
  * The catalogue.
@@ -161,7 +161,7 @@ export function ShopCatalog() {
           </div>
           <div className="flex items-end md:col-span-1">
             <p className="section-lede font-ui text-[16px] leading-[1.5] text-mute">
-              {active.note}
+              {categoryNote(w, active)}
             </p>
           </div>
         </div>
@@ -285,12 +285,7 @@ export function ShopCatalog() {
               {w.narrowIt}
             </h3>
             <div className="mt-6">
-              <FilterPanel
-                filters={filters}
-                onChange={setFilters}
-                sizes={sizes}
-                counts={priceCounts}
-              />
+              <FilterPanel filters={filters} onChange={setFilters} />
             </div>
           </aside>
 
@@ -394,7 +389,7 @@ export function ShopCatalog() {
         })}
         variant="sheet"
       >
-        <FilterPanel filters={filters} onChange={setFilters} sizes={sizes} counts={priceCounts} />
+        <FilterPanel filters={filters} onChange={setFilters} />
         <div className="mt-8 flex gap-3">
           <button
             type="button"

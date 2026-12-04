@@ -258,7 +258,7 @@ export function CartDrawer() {
            * Pinned to the bottom of the scrolling body, pulled out to the
            * drawer's edges so the list runs under it rather than beside it.
            * A basket with five things in it used to hide its own total. */}
-          <div className="sticky bottom-0 -mx-6 -mb-6 mt-8 border-t border-line bg-surface-deep px-6 pb-6 pt-5 sm:-mx-8 sm:-mb-8 sm:px-8 sm:pb-8">
+          <div className="sticky bottom-0 -mx-6 -mb-6 mt-8 border-t border-line bg-surface-deep px-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-5 sm:-mx-8 sm:-mb-8 sm:px-8 sm:pb-8">
             <dl>
               <Row k={w.subtotal} v={inr(cart.subtotal)} />
               {cart.discount > 0 && cart.offer ? (

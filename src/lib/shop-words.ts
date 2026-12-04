@@ -29,9 +29,35 @@ const SORT: Record<string, keyof ShopWords> = {
   "price-asc": "sortPriceAsc",
 };
 
+const CATEGORY_NOTE: Record<string, keyof ShopWords> = {
+  all: "catAllNote",
+  men: "catMenNote",
+  women: "catWomenNote",
+  cd: "catCdNote",
+  vinyl: "catVinylNote",
+  digital: "catDigitalNote",
+  poster: "catPosterNote",
+  accessory: "catAccessoryNote",
+};
+
 export function categoryLabel(w: ShopWords, c: { id: string; label: string }): string {
   const k = CATEGORY[c.id];
   return (k && w[k]) || c.label;
+}
+
+/**
+ * The line under the heading that says what a category contains.
+ *
+ * The names went through here from the start and the notes did not — they
+ * were rendered straight off the committed object, so the one sentence
+ * describing each category was the only copy on the shop an editor could
+ * not touch. Same shape as the label: the id and the match stay in code,
+ * the sentence is theirs, and an unwritten one falls back to the committed
+ * text rather than to nothing.
+ */
+export function categoryNote(w: ShopWords, c: { id: string; note: string }): string {
+  const k = CATEGORY_NOTE[c.id];
+  return (k && w[k]) || c.note;
 }
 
 export function sortLabel(w: ShopWords, s: { id: string; label: string }): string {

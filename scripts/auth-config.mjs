@@ -85,24 +85,27 @@ const REDIRECTS = [
   "http://localhost:3000/**",
 ];
 
-/* The magic-link email. `{{ .Token }}` IS the six-digit code — the whole
- * reason this script exists is that Supabase's stock template sends only a
- * link, while the site asks for a code, so the code box has nothing to
- * receive. The link stays beside it because the popup's own copy offers it
- * as the faster alternative.
+/**
+ * THE FIVE EMAILS, READ FROM DISK.
  *
- * The 10px letter-spacing is not decoration: it is what stops 11 reading as
- * ll and 0 as O when somebody copies the code across by eye. */
-const MAGIC_LINK_HTML = `<div style="background:#050505;color:#f2f2f0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding:40px 24px">
-  <div style="max-width:440px;margin:0 auto">
-    <p style="margin:0 0 28px;font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#8a8a85">Limon Bandit</p>
-    <h1 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#f2f2f0">Your sign-in code</h1>
-    <p style="margin:0 0 28px;font-size:15px;line-height:1.5;color:#8a8a85">Type this into the box on the site.</p>
-    <p style="margin:0 0 28px;padding:20px 24px;background:#101010;border:1px solid #2e2e2e;border-radius:12px;font-size:34px;font-weight:700;letter-spacing:10px;text-align:center;color:#e9ff00">{{ .Token }}</p>
-    <p style="margin:0 0 28px;font-size:14px;line-height:1.5;color:#8a8a85">Or <a href="{{ .ConfirmationURL }}" style="color:#e9ff00;font-weight:600">press here to sign in</a> without typing it.</p>
-    <p style="margin:0;padding-top:24px;border-top:1px solid #2e2e2e;font-size:13px;line-height:1.5;color:#8a8a85">If you did not ask to sign in, ignore this email &mdash; nobody can use the code without it, and it expires by itself.</p>
-  </div>
-</div>`;
+ * They live as real files in supabase/email-templates/ rather than as
+ * strings in here, because an email template is a design that somebody will
+ * want to open, look at and change — and a 4KB string wedged into a script
+ * is neither readable nor previewable. Each file renders on its own in a
+ * browser.
+ *
+ * Supabase's stock templates are plain, unbranded, and signed "powered by
+ * Supabase" with an opt-out link underneath — fine for a prototype, wrong
+ * for the first thing a customer ever receives from the house.
+ *
+ * ONE PRECONDITION, AND IT IS ABSOLUTE. Supabase refuses a custom template
+ * while a project is on the free tier using the built-in mail provider:
+ * "Email template modification is not available for free tier projects
+ * using the default email provider". So Step 5 (custom SMTP) is not a
+ * nicety that can wait — it is the thing that unlocks every line below.
+ */
+const templateDir = new URL("../supabase/email-templates/", import.meta.url);
+const template = (name) => readFileSync(new URL(name, templateDir), "utf8");
 
 /** Each entry: the setting we want, and why, keyed by the API's own field. */
 const INTENT = {
@@ -112,8 +115,48 @@ const INTENT = {
     why: "every redirect the site asks for must be on this list or it bounces",
   },
   mailer_templates_magic_link_content: {
-    value: MAGIC_LINK_HTML,
+    value: template("magic-link.html"),
     why: "the stock template sends a link; the site asks for a code",
+  },
+  mailer_templates_confirmation_content: {
+    value: template("confirm-signup.html"),
+    why: "the first email a customer gets should look like it came from the house",
+  },
+  mailer_templates_recovery_content: {
+    value: template("reset-password.html"),
+    why: "same",
+  },
+  mailer_templates_email_change_content: {
+    value: template("change-email.html"),
+    why: "same",
+  },
+  mailer_templates_invite_content: {
+    value: template("invite.html"),
+    why: "same",
+  },
+
+  /* The subject is the half of the email that shows in the inbox before
+   * anybody opens anything, and Supabase's defaults are generic enough to
+   * read as a phishing attempt from a brand nobody recognises. */
+  mailer_subjects_magic_link: {
+    value: "Your Limon Bandit sign-in code",
+    why: "the stock subject says nothing about who sent it",
+  },
+  mailer_subjects_confirmation: {
+    value: "Confirm your email — Limon Bandit",
+    why: "same",
+  },
+  mailer_subjects_recovery: {
+    value: "Set a new password — Limon Bandit",
+    why: "same",
+  },
+  mailer_subjects_email_change: {
+    value: "Confirm your new address — Limon Bandit",
+    why: "same",
+  },
+  mailer_subjects_invite: {
+    value: "You have been invited — Limon Bandit",
+    why: "same",
   },
   mailer_autoconfirm: {
     value: true,

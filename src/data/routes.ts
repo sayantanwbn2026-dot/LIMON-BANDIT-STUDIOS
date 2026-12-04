@@ -55,7 +55,10 @@ export const chapters: Chapter[] = [
     standfirst: "Four rooms, one label, and a merch line. Run out of one building in Kolkata.",
     title: "Limon Bandit — Kolkata Music House, Studio Rooms & Label",
     description:
-      "Four recording rooms, an independent label, a Kolkata-printed merch line, and a crew of vetted directors and engineers. Book a night, sign a record, print a run.",
+      /* 151 characters. Results cut off around 155, and the sentence that
+         was here lost "print a run." to the ellipsis — the merch line's
+         whole call to action. */
+      "Four recording rooms, an independent label, a Kolkata-printed merch line, and vetted directors and engineers. Book a night, sign a record, print a run.",
   },
   {
     index: "02",

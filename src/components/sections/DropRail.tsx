@@ -3,7 +3,6 @@ import { Eyebrow } from "@/components/lb/Section";
 import { GridRules, BoundaryRule } from "@/components/lb/GridRules";
 import { MarginNotes } from "@/components/lb/Section";
 import { GhostLink } from "@/components/lb/Buttons";
-import { ensureGsap, prefersReducedMotion } from "@/lib/motion";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useDrops, useSection, useWords } from "@/cms/hooks";
 
@@ -15,51 +14,40 @@ export function DropRail() {
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    const el = root.current;
-    const tr = track.current;
-    if (!el || !tr) return;
-    const gsap = ensureGsap();
-    if (!gsap || prefersReducedMotion()) return;
-    if (window.matchMedia("(max-width: 767px)").matches) return;
+  /**
+   * THE RAIL SCROLLS SIDEWAYS. THE PAGE DOES NOT STOP.
+   *
+   * This section used to pin: the page froze, and your scroll was borrowed
+   * to slide the rail across instead. Measured, that hold ran 1,212px —
+   * by far the longest on the site, and the stretch reported again and
+   * again as the scroll being broken. It is not a bug in the pinning; the
+   * pinning measured correct every way it was tested. It is that a page
+   * which stops answering the scroll for one and a half screens reads as
+   * broken, and no amount of it being technically right changes that.
+   *
+   * So the rail is what it already was on a phone: a horizontal scroller
+   * you push with a trackpad, a wheel, or a finger. The page keeps moving
+   * the whole time. Nothing is unreachable — every record is one swipe
+   * away rather than hostage to a scroll budget — and the behaviour is now
+   * identical on a phone and a desktop, which is one fewer thing that can
+   * be wrong on one of them.
+   *
+   * The progress bar below is driven from the scroller itself (see the
+   * effect under this one), so it tells the truth on every device instead
+   * of only on the one that had the ScrollTrigger.
+   */
 
-    const ctx = gsap.context(() => {
-      const distance = () => tr.scrollWidth - window.innerWidth + 48;
-      gsap.to(tr, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: el,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
-          },
-        },
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
-  /* On a phone the rail is a native scroller and the pinned ScrollTrigger
-   * above never runs — which left the progress bar parked at scaleX(0)
-   * forever, an empty meter sitting next to a "Drag / Scroll" label that
-   * never filled no matter how far you swiped. Drive it from the scroller
-   * itself so the affordance tells the truth on touch.
+  /* The rail is a native scroller everywhere now, so the progress bar is
+   * driven from the scroller everywhere too — one owner, one code path, no
+   * media query deciding which half of the component is in charge.
    *
    * Reads are coalesced into a rAF because scroll fires far faster than
-   * paint, and the listener is only attached while the media query holds
-   * so GSAP keeps sole ownership of the bar on desktop. */
+   * paint. */
   useEffect(() => {
     const tr = track.current;
     const b = bar.current;
     if (!tr || !b) return;
 
-    const mq = window.matchMedia("(max-width: 767px)");
     let raf = 0;
 
     const paint = () => {
@@ -70,19 +58,17 @@ export function DropRail() {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(paint);
     };
-    const sync = () => {
-      tr.removeEventListener("scroll", onScroll);
-      if (mq.matches) {
-        tr.addEventListener("scroll", onScroll, { passive: true });
-        paint();
-      }
-    };
+    tr.addEventListener("scroll", onScroll, { passive: true });
+    paint();
 
-    sync();
-    mq.addEventListener("change", sync);
+    /* The fill depends on the track's own scrollable width, which changes
+     * when the window does and when the drops themselves load. */
+    const onResize = () => paint();
+    window.addEventListener("resize", onResize);
+
     return () => {
       tr.removeEventListener("scroll", onScroll);
-      mq.removeEventListener("change", sync);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -110,7 +96,7 @@ export function DropRail() {
              * scroll-padding-inline matches the track's own padding so a
              * snapped card lands on the page margin rather than flush to
              * the viewport edge, off the grid everything else sits on. */
-            className="flex w-max gap-6 px-[var(--page-margin)] max-md:w-full max-md:snap-x max-md:snap-mandatory max-md:scroll-px-[var(--page-margin)] max-md:overflow-x-auto"
+            className="lb-drop-track flex w-full snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-[var(--page-margin)] px-[var(--page-margin)]"
           >
             {drops.map((d) => (
               <article

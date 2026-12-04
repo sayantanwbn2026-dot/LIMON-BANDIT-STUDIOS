@@ -57,8 +57,9 @@ export const homeSections: SectionCopy[] = [
   {
     id: "film",
     eyebrow: "The film",
-    heading: "A night in Room A",
-    standfirst: "Two minutes, no commentary. Shot on a Tuesday, nobody rehearsing for the camera.",
+    heading: "The whole house, on one loop",
+    standfirst:
+      "Thirty seconds at 78 BPM: the rooms, the label, the crew, the merch and the shop. Turn the sound on.",
   },
   { id: "numbers", eyebrow: "The numbers", heading: "Five years, counted", standfirst: "" },
   { id: "roster", eyebrow: "The roster", heading: "Real rooms.\nReal records.", standfirst: "" },

@@ -20,6 +20,7 @@ import { Noise } from "@/components/lb/Noise";
 import { Cursor } from "@/components/lb/Cursor";
 import { SmoothScroll } from "@/components/lb/SmoothScroll";
 import { SkipLink } from "@/components/lb/SkipLink";
+import { ScrollSync } from "@/components/lb/ScrollSync";
 import { SectionRule } from "@/components/lb/SectionRule";
 import { ScrollReveal } from "@/components/lb/ScrollReveal";
 import { ScrollProgress } from "@/components/lb/ScrollProgress";
@@ -42,10 +43,12 @@ import { ContentProvider } from "@/cms/content";
 import { Toaster } from "@/components/lb/Toaster";
 import { liveDocs, primeDocs, docFrom, listFrom } from "@/cms/live";
 import { Analytics } from "@/components/lb/Analytics";
+import { TagManager } from "@/components/lb/TagManager";
 import { useLook, useWords, type SiteDoc, type PageDoc } from "@/cms/hooks";
 import { fill, WORDS, type Words } from "@/cms/words";
 import { searchMeta, siteNameFrom } from "@/lib/seo";
-import { accentScript, type LookDoc } from "@/lib/look";
+import { site } from "@/data/site";
+import { accentScript, scrollLerp, type LookDoc } from "@/lib/look";
 import { videoOrigin, wantsVideo, type PreloaderDoc } from "@/lib/preloader";
 
 /**
@@ -59,6 +62,25 @@ import { videoOrigin, wantsVideo, type PreloaderDoc } from "@/lib/preloader";
  */
 function NotFoundComponent() {
   const w = useWords("system");
+
+  /**
+   * A dead link should not introduce itself as the front page.
+   *
+   * Nothing matched, so no route's `head()` ran and the document keeps the
+   * root's defaults — which are the home page's title and description. The
+   * tab, the history entry and anything the visitor bookmarks from here all
+   * end up reading "Limon Bandit — Kolkata Music House, Studio Rooms &
+   * Label", which is the one thing this page is not.
+   *
+   * Set on the client only, deliberately. The server already answers this
+   * URL with a 404, which is the signal that actually matters to a crawler,
+   * and a catch-all route with a `head()` of its own would answer 200
+   * instead — a worse trade than a title that settles on hydration.
+   */
+  useEffect(() => {
+    document.title = `${w.notFoundTitle} — ${site.name}`;
+  }, [w.notFoundTitle]);
+
   return (
     <main
       id="main"
@@ -319,7 +341,17 @@ function SiteChrome() {
   return (
     <>
       <SkipLink />
-      {look.smooth === false ? null : <SmoothScroll />}
+      {/* OPT IN. This used to read `!== false`, so the weighted scroll was
+          on for everybody unless somebody went and switched it off — and a
+          page that keeps gliding for a second after you stop is the single
+          most common reason a site gets called broken. Native scrolling is
+          what every other page on the visitor's machine does; this is the
+          exception, so it is the one that has to be asked for. Look & feel
+          → Smooth scrolling. */}
+      {look.smooth === true ? <SmoothScroll lerp={scrollLerp(look)} /> : null}
+      {/* Not inside SmoothScroll: smooth scrolling is a switch an editor
+          can turn off, and the triggers need re-measuring either way. */}
+      <ScrollSync />
       <SectionRule />
       <ScrollReveal />
       <ScrollProgress />
@@ -383,6 +415,7 @@ function RootComponent() {
                 <WishlistProvider>
                   <PlayerProvider>
                     <Analytics />
+                    <TagManager />
                     {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
                     {admin ? <Outlet /> : <SiteChrome />}
                     {/* Outside the chrome switch: the admin needs to be

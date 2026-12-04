@@ -2,7 +2,8 @@ import { HeroFrame } from "@/components/lb/PageHero";
 import { PosterLockup } from "@/components/lb/PosterLockup";
 import { RiseIn } from "@/components/lb/Reveal";
 import { useChapter, useWords } from "@/cms/hooks";
-import { disciplines, disciplineNote } from "@/data/crew";
+import { disciplines } from "@/data/crew";
+import { disciplineLabel, disciplineRemit } from "@/lib/crew-words";
 import { useCrew } from "@/cms/hooks";
 
 /**
@@ -19,22 +20,15 @@ import { useCrew } from "@/cms/hooks";
 export function CrewHero() {
   const c = useChapter("crew");
   const w = useWords("crew");
-  /* each discipline's plural and its one-line remit, from the crew wording */
-  const roleWords: Record<string, [string, string]> = {
-    Director: [w.heroDirectors, w.heroDirectorsNote],
-    Engineer: [w.heroEngineers, w.heroEngineersNote],
-    "Cover artist": [w.heroCoverArtists, w.heroCoverArtistsNote],
-    Photographer: [w.heroPhotographers, w.heroPhotographersNote],
-  };
   /* Counts come from the CMS roster the directory below renders, so the
    * call sheet can never advertise more — or fewer — crew than it lists.
    * They used to come from the compiled roster, which an editor never
    * touches, so adding someone in the admin left the count behind. */
   const crew = useCrew();
   const roles = disciplines.map((d) => ({
-    role: roleWords[d]?.[0] ?? d,
+    role: disciplineLabel(w, d),
     count: String(crew.filter((m) => m.discipline === d).length).padStart(2, "0"),
-    note: roleWords[d]?.[1] ?? disciplineNote[d],
+    note: disciplineRemit(w, d),
   }));
 
   return (

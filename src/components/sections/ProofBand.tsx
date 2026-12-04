@@ -61,7 +61,7 @@ export function ProofBand() {
           {partners.map((p) => (
             <span
               key={p}
-              className="font-ui text-[13px] font-bold uppercase text-mute opacity-60 transition-all duration-300 hover:text-text hover:opacity-100 sm:text-[16px]"
+              className="font-ui text-[13px] font-bold uppercase text-mute opacity-80 transition-all duration-300 hover:text-text hover:opacity-100 sm:text-[16px]"
             >
               {p}
             </span>

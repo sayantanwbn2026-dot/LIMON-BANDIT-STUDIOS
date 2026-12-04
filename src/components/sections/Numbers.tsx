@@ -102,7 +102,7 @@ export function Numbers() {
           <div
             key={m.label}
             data-row
-            className="grid grid-cols-1 content-start items-baseline gap-x-10 gap-y-3 border-b border-line py-6 max-md:odd:border-r max-md:odd:pr-4 max-md:even:pl-4 md:grid-cols-12 md:gap-y-4 md:py-9"
+            className="grid grid-cols-1 content-start items-baseline gap-x-10 gap-y-3 border-b border-line py-6 max-md:odd:border-r max-md:odd:pr-4 max-md:even:pl-4 md:grid-cols-12 md:items-center md:gap-y-4 md:py-9"
           >
             {/* The channel: number, what it measures, and the line about it,
              * kept in one cell. Spanning the sentence across all twelve
@@ -127,13 +127,13 @@ export function Numbers() {
               <span
                 data-count={m.value}
                 data-decimals={m.decimals}
-                className="tnum font-display font-extrabold leading-[0.9] tracking-[-0.04em] text-text"
+                className="tnum font-display font-extrabold leading-none tracking-[-0.04em] text-text"
                 style={{ fontSize: "clamp(44px, 4.2vw, 64px)" }}
               >
                 {m.value.toFixed(m.decimals)}
               </span>
               <span
-                className="font-display font-extrabold leading-[0.9] text-acid-type"
+                className="font-display font-extrabold leading-none text-acid-type"
                 style={{ fontSize: "clamp(22px, 2.2vw, 34px)" }}
               >
                 {m.unit}

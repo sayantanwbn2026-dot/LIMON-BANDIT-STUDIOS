@@ -86,70 +86,38 @@ allowed.
 
 ---
 
-## Step 2 — the Magic Link template
+## Step 2 — the email templates
 
-**Authentication → Emails → Magic Link**
+**Authentication → Emails**
 
-This is the one thing that is actually wrong today. Supabase's default template
-emails a **link**. The site asks for a **code**. So right now someone gets an
-email with a button and stares at six empty boxes with nothing to type into
-them.
+All five templates live as real files in
+[`email-templates/`](email-templates/README.md) — open any of them in a
+browser to see what lands in the inbox. That README has the dashboard slot
+each one maps to, the variables Supabase fills in, and the rules Outlook
+imposes on the markup.
 
-`{{ .Token }}` is the fix — that variable _is_ the six-digit code. Paste this
-as the template body:
+Two things are wrong with the stock templates, and the second is the one
+people notice:
 
-```html
-<div
-  style="background:#050505;color:#f2f2f0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding:40px 24px"
->
-  <div style="max-width:440px;margin:0 auto">
-    <p
-      style="margin:0 0 28px;font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#8a8a85"
-    >
-      Limon Bandit
-    </p>
+1. **The Magic Link template sends a link.** The site can ask for a
+   six-digit code instead, and a code box with nothing to type into it is a
+   dead end. `{{ .Token }}` _is_ that code. See `src/lib/auth-mode.ts` —
+   template and site move together or sign-in breaks.
+2. **They are not from you.** Plain type, no house, and a footer reading
+   "powered by Supabase" with an opt-out link under it. That is the first
+   thing a customer ever receives from the studio.
 
-    <h1 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#f2f2f0">Your sign-in code</h1>
-    <p style="margin:0 0 28px;font-size:15px;line-height:1.5;color:#8a8a85">
-      Type this into the box on the site.
-    </p>
+Apply all five, with their subject lines, in one pass:
 
-    <p
-      style="margin:0 0 28px;padding:20px 24px;background:#101010;border:1px solid #2e2e2e;border-radius:12px;font-size:34px;font-weight:700;letter-spacing:10px;text-align:center;color:#e9ff00"
-    >
-      {{ .Token }}
-    </p>
-
-    <p style="margin:0 0 28px;font-size:14px;line-height:1.5;color:#8a8a85">
-      Or
-      <a href="{{ .ConfirmationURL }}" style="color:#e9ff00;font-weight:600"
-        >press here to sign in</a
-      >
-      without typing it.
-    </p>
-
-    <p
-      style="margin:0;padding-top:24px;border-top:1px solid #2e2e2e;font-size:13px;line-height:1.5;color:#8a8a85"
-    >
-      If you did not ask to sign in, ignore this email — nobody can use the code without it, and it
-      expires by itself.
-    </p>
-  </div>
-</div>
+```bash
+node scripts/auth-config.mjs --apply
 ```
 
-Both the code and the link are deliberate. The code is what the screen asks
-for; the link is what the screen's own copy promises as the faster alternative
-("or press the link in the same email"), and it is the quicker path for anyone
-reading mail on the same phone. Drop the link paragraph and that copy becomes a
-lie.
-
-The 10px letter-spacing on the code is not decoration — it is what stops `11`
-reading as `ll` and `0` as `O` when somebody copies it across by eye.
-
-**How to check:** request a code on the site; the email should show six large
-spaced digits, and typing them should sign you straight in without pressing a
-button (the field submits itself on the sixth digit).
+**This step is blocked until Step 5 is done.** Supabase refuses a custom
+template while the project is on the free tier using the built-in mail
+provider — "Email template modification is not available for free tier
+projects using the default email provider", verbatim from the API. Connect
+SMTP first; the templates unlock with it.
 
 ---
 
@@ -205,6 +173,29 @@ This is the step that bites the moment more than one person tries to sign in.
    - Sender: an address on the verified domain, e.g. `hello@limonbandit.com`
 4. Put the same key in the deploy environment as `RESEND_API_KEY`.
 
+### Verifying the domain is the half that matters
+
+Creating the account takes a minute. Proving the domain is what stops the
+mail landing in spam, and it is three DNS records at whoever hosts
+`limonbandit.com`. Resend prints the exact values; these are what they are
+for:
+
+| Record | What it does |
+| --- | --- |
+| **SPF** (TXT) | Names Resend as allowed to send as your domain. Without it, anyone can. |
+| **DKIM** (TXT) | Signs every message, so a receiver can prove it was not altered or forged. |
+| **DMARC** (TXT) | Tells receivers what to do with mail that fails the other two. Start at `p=none`, watch for a week, then tighten. |
+
+Allow up to an hour for propagation, and do not send to real customers until
+Resend shows the domain verified. Gmail and Outlook both weigh an unverified
+domain heavily, and a sign-in email in the spam folder is a sign-in that
+never happens.
+
+Use a real mailbox as the sender — `hello@limonbandit.com` — not
+`noreply@`. A no-reply address on a transactional email is a small,
+constant message that replies are unwelcome, and somebody who cannot sign in
+will try to reply.
+
 **Not currently in `.env`** — checked on 2026-10-04. `VITE_SUPABASE_URL`,
 `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `SHEETS_WEBHOOK_URL` and `SHEETS_WEBHOOK_SECRET` are all set; `RESEND_API_KEY`
@@ -229,18 +220,78 @@ exactly the path worth protecting.
 
 ---
 
-## Step 7 — Google (optional)
+## Step 7 — Google (do this one)
 
 **Authentication → Providers → Google**
 
-The sign-in popup hides the Google button entirely until this provider is
-enabled, rather than showing one that errors — so skipping this step costs
-nothing except the button.
+This is the door the shop is meant to be entered by: one tap, nothing typed,
+nothing waited for. The email link still works and is still there under the
+divider, but it costs a visitor a trip to their inbox in the middle of buying
+something, and a good share of them do not come back from it.
 
-1. In Google Cloud Console, create an OAuth 2.0 client (type: Web application).
-2. Add Supabase's callback as an authorised redirect URI:
+The button is hidden entirely until this provider is enabled — the site asks
+Supabase which providers are on and only draws what works — so until you
+finish this step, email is the only way in and nothing looks broken.
+
+### In Google Cloud Console
+
+1. **APIs & Services → Credentials → Create credentials → OAuth client ID**,
+   type **Web application**.
+2. **Authorised redirect URI** — Supabase's callback, not your own site:
    `https://vwuuwommxvqtgzlsndip.supabase.co/auth/v1/callback`
-3. Paste the client ID and secret into Supabase and enable the provider.
+3. **OAuth consent screen**: app name, support email, logo. While the project
+   is in Testing mode only the accounts you list can sign in, so publish it
+   before launch.
+4. Copy the **client ID** and the **client secret**.
+
+### In Supabase
+
+5. **Authentication → Providers → Google** — paste both, enable, save.
+6. **Authentication → URL Configuration** — the live origin must be in the
+   redirect allow list or every Google return bounces. See Step 3 above.
+
+Nothing in this repository changes for any of it. No key goes in `.env` and no
+code is touched: the client secret lives in Supabase, and the site discovers
+the provider at runtime.
+
+### What happens on the way back
+
+Google returns to Supabase, Supabase returns to the site with a `code` in the
+query string, and the blocking script in `<head>` lifts it out of the address
+bar before the router can strip it. `getSupabase()` then exchanges it for a
+session before any component renders. That path already existed for the email
+links and needed nothing added for Google.
+
+---
+
+## Staying signed in
+
+The sign-in form has a **Keep me signed in** box, ticked by default.
+
+It chooses which store the session is kept in, which is the only thing
+"remember me" can mean when the library refreshes tokens for as long as it can
+find one:
+
+| Box | Where the session lives | What the visitor gets |
+| --- | --- | --- |
+| Ticked (default) | `localStorage` | Comes back tomorrow already signed in |
+| Unticked | `sessionStorage` | Signed out when the tab closes |
+
+Ticked is the default deliberately: this is a shop, and the alternative is
+asking somebody to prove who they are before every basket. The box exists for
+the case it is actually for — a shared or borrowed machine.
+
+Unticking it **after** signing in moves the existing session across rather than
+leaving a copy behind, so the choice takes effect immediately instead of at the
+next visit. Signing out clears both stores.
+
+The preference itself lives in `localStorage` under `lb.auth.remember`: it has
+to outlive the tab to mean anything, and it is a preference, not a credential.
+Every read and write is wrapped, because in a private window touching either
+store throws.
+
+It governs the Google button as well as the email form — one control, one
+promise, whichever way somebody came in.
 
 ---
 

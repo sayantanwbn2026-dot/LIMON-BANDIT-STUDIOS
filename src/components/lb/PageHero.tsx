@@ -5,7 +5,7 @@ import { MarginNotes } from "./Section";
 import { type ChapterKey } from "@/data/routes";
 import { useChapter } from "@/cms/hooks";
 import { afterPreloader, ensureGsap, mayPlayEntrance, prefersReducedMotion } from "@/lib/motion";
-import { getLenis } from "@/lib/smooth";
+import { scrollToTarget } from "@/lib/smooth";
 
 /**
  * The chrome every page hero shares — drafting grid, margin notes and the
@@ -193,9 +193,7 @@ export function HeroFrame({
   const toBody = () => {
     const el = bodyRef.current;
     if (!el) return;
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(el, { duration: 1.1 });
-    else el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    scrollToTarget(el, { duration: 1.1 });
   };
 
   return (

@@ -277,11 +277,19 @@ export const seeds: Record<string, unknown> = {
   /* The colour ships empty, which means the shipped yellow — the same
    * idiom every other "leave it alone" field on this site uses. The three
    * effects ship as they are built. */
+  /* Empty on purpose: no id, no third-party script, no cookie. */
+  "global.marketing": { gtm: "" },
   "global.look": {
     accent: "",
     grain: true,
     cursor: true,
-    smooth: true,
+    /* Off: see the note in __root and the measurement in look.ts. */
+    smooth: false,
+    weight: "standard",
+    /* Off: the fade finished while a section still filled two fifths of
+     * the screen. See the note at the top of ScrollDepth. */
+    depth: false,
+    holds: true,
   },
   /* Search & sharing ships empty on purpose: a verification code, a
    * handle and a price range are facts about the business that only the
@@ -327,9 +335,17 @@ export const seeds: Record<string, unknown> = {
   "page.home.order": DEFAULT_HOME_ORDER.map((r) => ({ ...r })),
   /* The floor for the hero button — what the page shipped with when it was
    * hardcoded, so switching it to the CMS changes nothing on screen. */
-  "page.home.hero": { cta: "Book the room", to: "/contact" },
+  "page.home.hero": {
+    standfirst: "Four recording rooms, an independent label, and a merch line printed in Kolkata.",
+    cta: "Book the room",
+    to: "/contact",
+  },
   "page.home.metrics": metrics.map((m) => ({ ...m })),
-  "page.home.film": { video: "", poster: "room-a" },
+  /* The house reel: 38 beats at 78 BPM, loops on the beat. See public/video/README.md. */
+  "page.home.film": {
+    video: "/video/limon-bandit-house.mp4",
+    poster: "/video/limon-bandit-house.jpg",
+  },
   "page.home.wall": wall.map((w) => ({
     src: w.src,
     alt: w.alt,
@@ -409,6 +425,33 @@ export const seeds: Record<string, unknown> = {
     stock: p.stock,
     digital: Boolean(p.digital),
   })),
+  /* The rail ships with the tees the shop already sells, derived from the
+   * catalogue rather than written out again: same titles, same prices, same
+   * photographs, so an empty database hangs the real shirts rather than
+   * three placeholders. The front is the product photo and the back is the
+   * flat shot of it, which is the closest thing to a back this repository
+   * has until the run is shot properly.
+   *
+   * It is a SEED and not a derivation: the moment an editor saves the rail,
+   * this stops being consulted and what hangs there is what they chose. */
+  "commerce.rail": products
+    .filter((p) => p.kind === "tee")
+    .slice(0, 10)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      by: p.by,
+      front: p.image,
+      back: p.gallery?.[1] ?? p.gallery?.[0] ?? p.image,
+      price: p.price,
+      compareAt: p.compareAt,
+      blurb: p.blurb,
+      details: [p.run, p.sizes?.length ? `${p.sizes[0]}–${p.sizes.at(-1)}` : null].filter(
+        Boolean,
+      ) as string[],
+      product: p.id,
+      gone: p.stock <= 0,
+    })),
   "commerce.offers": offers.map((o) => ({
     code: o.code,
     percent: o.percent,

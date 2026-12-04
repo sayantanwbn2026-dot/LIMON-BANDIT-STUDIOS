@@ -76,6 +76,9 @@ export type SiteDoc = {
 
 export const useSite = () => useDoc<SiteDoc>("global.site");
 
+export type MarketingDoc = { gtm?: string };
+export const useMarketing = () => useDoc<MarketingDoc>("global.marketing");
+
 export type SocialLink = { platform: string; handle: string; url: string };
 export const useSocial = () => useList<SocialLink>("global.social");
 
@@ -360,7 +363,7 @@ export type HomeOrderDoc = { section: string; on: boolean; phone?: boolean };
 export const useHomeOrder = () => useList<HomeOrderDoc>("page.home.order");
 
 /** The hero's one button. The wordmark above it is the logo, not content. */
-export type HomeHeroDoc = { cta: string; to: string };
+export type HomeHeroDoc = { standfirst?: string; cta: string; to: string };
 export const useHomeHero = () => useDoc<HomeHeroDoc>("page.home.hero");
 
 export type MetricDoc = {
@@ -542,6 +545,22 @@ export type ProductDoc = {
   digital?: boolean;
 };
 export const useProducts = () => useList<ProductDoc>("commerce.products");
+
+/** One piece on the featured rail. Front and back are its own photographs. */
+export type RailDoc = {
+  id: string;
+  title: string;
+  by?: string;
+  front?: ImageKey | string;
+  back?: ImageKey | string;
+  price?: number;
+  compareAt?: number;
+  blurb?: string;
+  details?: string[];
+  product?: string;
+  gone?: boolean;
+};
+export const useRail = () => useList<RailDoc>("commerce.rail");
 
 export type OfferDoc = { code: string; percent: number; label: string; expires: string };
 export const useOffers = () => useList<OfferDoc>("commerce.offers");

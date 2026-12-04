@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, RotateCw, X } from "lucide-react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { inr } from "@/lib/money";
 
@@ -225,10 +225,19 @@ function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
 }
 
-/** Light falling on a turning surface. 1 face-on, down to 0.66 edge-on. */
+/**
+ * Light falling on a turning surface. 1 face-on, down to 0.66 edge-on.
+ *
+ * The cosine is taken as an absolute value because a garment has two faces
+ * and both of them are cloth. Signed, the back of a shirt — turned a full
+ * 180° — counts as facing away from the room and comes out ten times darker
+ * than its own front, which is only correct for a surface with one side.
+ * The edge-on rest angle is unaffected: there the sine term dominates and
+ * the whole thing still floors at 0.66.
+ */
 function lambert(angle: number) {
   const r = (angle * Math.PI) / 180;
-  return 0.66 + 0.34 * Math.max(0, Math.sin(r) * 0.42 + Math.cos(r) * 0.91);
+  return 0.66 + 0.34 * Math.max(0, Math.sin(r) * 0.42 + Math.abs(Math.cos(r)) * 0.91);
 }
 
 /** How much room a garment takes on the bar at this angle. */
@@ -684,8 +693,12 @@ export type GarmentRailProps = {
   /** said under the rail while nothing is turned */
   caption?: string;
   /** the words on the detail view's controls */
-  labels?: { front: string; back: string; close: string; show: string; see: string };
+  labels?: { front: string; back: string; close: string; show: string; see: string; turn: string };
 };
+
+/** The turn control's size, and where on the garment it sits. */
+const FLIP_SIZE = 44;
+const FLIP_TOP = (h: number) => Math.round(h * 0.07) + 10 + h * 0.46;
 
 const DEFAULT_LABELS = {
   front: "Front",
@@ -693,12 +706,40 @@ const DEFAULT_LABELS = {
   close: "Close",
   show: "Show",
   see: "See the piece",
+  turn: "Turn it around",
 };
 
 /** Below this the rail becomes one garment at a time with a swipe. */
 const MIN_RAIL_H = 230;
+/**
+ * And below THIS much room per garment, too.
+ *
+ * The height test alone could be satisfied by an arrangement nobody can
+ * use. The rail is sized by dividing the width between one garment turned
+ * to the front and the rest resting side-on, so adding shirts makes each
+ * one narrower long before it makes them short: ten shirts on a phone
+ * leaves about thirty pixels from one hanger to the next, which is half a
+ * thumb, and the height test does not notice because a thirty-pixel-wide
+ * garment can still be tall.
+ *
+ * It matters because the number of shirts is an editor's choice — the CMS
+ * takes up to ten — so the component has to stay usable at every count
+ * somebody might set, not just at the three it ships with.
+ *
+ * 56px: a touch target is 44, and two neighbours need a little daylight
+ * between their centres on top of that or the wrong one answers.
+ */
+const MIN_PITCH = 56;
 const MAX_H = 420;
 const PHONE_H = 330;
+/** A garment smaller than this is a thumbnail, not something you can handle. */
+const FLOOR_H = 170;
+
+/* The stage is the hanging height plus the drop plus a little air beneath:
+ * railY + h + h * 0.06, with railY itself h * 0.07 + 10. Inverted, that is
+ * how tall a garment may be in a box of a given height — which is what lets
+ * the whole section fit a viewport instead of running off the bottom of it. */
+const heightFor = (box: number) => (box - 10) / 1.13;
 
 export function GarmentRail({
   items,
@@ -710,6 +751,8 @@ export function GarmentRail({
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = items.length;
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const tailRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const slots = useRef<(HTMLButtonElement | null)[]>([]);
   const swings = useRef<(HTMLSpanElement | null)[]>([]);
@@ -717,7 +760,9 @@ export function GarmentRail({
   const sides = useRef<(HTMLSpanElement | null)[]>([]);
   const shades = useRef<(SVGSVGElement | null)[]>([]);
   const shadows = useRef<(SVGSVGElement | null)[]>([]);
+  const drapes = useRef<(HTMLSpanElement | null)[]>([]);
   const tags = useRef<(HTMLSpanElement | null)[]>([]);
+  const flipper = useRef<HTMLDivElement | null>(null);
   const sim = useRef(emptySim());
 
   const [size, setSize] = useState({ width: 0, h: 300, carousel: false });
@@ -726,6 +771,11 @@ export function GarmentRail({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const [playing, setPlaying] = useState(autoplay);
+  /* Which way the garment at the front is facing. One flag rather than one
+   * per garment: only ever one is turned towards you, and a shirt that goes
+   * back to the rail and comes round again should show its front — the way
+   * it would if you let go of it. */
+  const [flipped, setFlipped] = useState(false);
   const returnFocus = useRef<number | null>(null);
   const pendingOpen = useRef(-1);
   const pointer = useRef({
@@ -740,6 +790,9 @@ export function GarmentRail({
     lastT: 0,
     v: 0,
   });
+  /* The last place and moment an un-pressed pointer was seen, for the draught
+   * below. Separate from `pointer`, which only tracks a press. */
+  const sweep = useRef({ x: 0, t: 0 });
 
   /* What the loop needs to read without being re-created every render. */
   const live = useRef({
@@ -776,8 +829,29 @@ export function GarmentRail({
       const restK = footprint(1, REST) + GAP;
       const activeK = footprint(1, 0) + GAP;
       const fit = (width - 24) / (count * restK + (activeK - restK));
-      const carousel = fit < MIN_RAIL_H;
-      const h = carousel ? Math.min(PHONE_H, Math.max(210, width * 0.92)) : Math.min(MAX_H, fit);
+      /* How far apart the hangers would sit at that height, packed. Tested
+       * as well as the height, because a rail can be tall and still be too
+       * tight to pick a shirt out of — see MIN_PITCH. */
+      const pitch = footprint(fit, REST) + fit * GAP;
+      const carousel = fit < MIN_RAIL_H || pitch < MIN_PITCH;
+      const wide = carousel ? Math.min(PHONE_H, Math.max(210, width * 0.92)) : Math.min(MAX_H, fit);
+
+      /* WHAT THE WIDTH ALLOWS, AND WHAT THE BOX ALLOWS — whichever is less.
+       *
+       * The rail used to be sized by width alone, so on a short laptop or a
+       * phone in landscape the garments were as tall as the arithmetic said
+       * and the bottom of the shirt, the caption and the controls were all
+       * below the fold. A section you have to scroll inside to see one
+       * garment is a section that has failed at the one thing it does.
+       *
+       * The box is whatever the page hands this component — minus the
+       * caption and the position controls underneath, which are measured
+       * rather than guessed because their height changes with the garment's
+       * own name wrapping onto two lines. */
+      const boxH = rootRef.current?.clientHeight ?? 0;
+      const tailH = tailRef.current?.offsetHeight ?? 0;
+      const room = boxH > 0 ? heightFor(boxH - tailH) : Infinity;
+      const h = Math.max(FLOOR_H, Math.min(wide, room));
       setSize((old) =>
         Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5
           ? old
@@ -785,11 +859,17 @@ export function GarmentRail({
       );
     };
     measure(stage.clientWidth);
-    const observer = new ResizeObserver((entries) => {
-      const box = entries[0];
-      if (box) measure(box.contentRect.width);
-    });
+    /* Both boxes: the stage gives the width, the root gives the height the
+     * page has agreed to spare. A viewport that gets shorter has to re-fit
+     * the garments just as one that gets narrower does. */
+    const observer = new ResizeObserver(() => measure(stage.clientWidth));
     observer.observe(stage);
+    if (rootRef.current) observer.observe(rootRef.current);
+    /* And the tail itself: the facts row under the rail is height the
+     * garments cannot have. It has a floor rather than a height per
+     * garment (see the row's own note), so this settles once on load and
+     * does not oscillate as you sweep along the rail. */
+    if (tailRef.current) observer.observe(tailRef.current);
     return () => observer.disconnect();
   }, [count]);
 
@@ -859,6 +939,22 @@ export function GarmentRail({
       sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
       sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84).toFixed(2)}deg)`;
     }
+    /* THE CLOTH LAGS THE HANGER.
+     *
+     * A shirt on a hook is two masses: the hanger, which the hook moves at
+     * once, and the body hanging off it, which arrives a moment later.
+     * Skewing the cloth by a fraction of the swing's VELOCITY — not its
+     * angle — is what separates them. At the top of a swing the velocity is
+     * zero and the garment hangs square; it is most skewed passing through
+     * the middle, which is exactly when real cloth is most dragged behind
+     * its hanger. Without it the whole thing rotates as one rigid board,
+     * which is the single thing that makes a swinging shirt read as a
+     * cardboard cut-out. */
+    const dr = drapes.current[i];
+    if (dr) {
+      dr.style.setProperty("--drape", `${clamp(-(s.vswing[i] ?? 0) * 0.02, -5, 5).toFixed(3)}deg`);
+    }
+
     const sh = shades.current[i];
     if (sh) sh.style.setProperty("--shade", (1 - lambert(angle)).toFixed(3));
     const shadow = shadows.current[i];
@@ -867,6 +963,29 @@ export function GarmentRail({
     }
     const tag = tags.current[i];
     if (tag) tag.style.transform = `rotate(${(-11 + (s.tag[i] ?? 0)).toFixed(2)}deg)`;
+
+    /* The turn control rides along the bar with the garment it belongs to.
+     * Written here rather than rendered from state because the garment's x
+     * moves every frame while it is being dragged or settling, and a control
+     * that lags behind the shirt it turns reads as a fault. It does not
+     * swing with it: it is a control, not cloth. */
+    if (i === live.current.active) {
+      const f = flipper.current;
+      if (f) {
+        /* ON THE GARMENT, not beside it. Centred on the chest and sitting
+         * just below it: that is cloth at every turn angle, where the right
+         * edge was only cloth while the shirt faced you and was out in the
+         * dark the rest of the time. Half the control's width is taken off
+         * the x so it centres rather than starting at the middle. */
+        const top = FLIP_TOP(h);
+        f.style.transform = `translate3d(${((s.x[i] ?? 0) - FLIP_SIZE / 2).toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+        /* It turns with the shirt: edge-on there is nothing to press, and a
+         * control hanging in the air beside a garment that has turned away
+         * is the "scattered" reading. */
+        const e = clamp(1 - angle / REST, 0, 1);
+        f.style.opacity = clamp((e - 0.6) / 0.25, 0, 1).toFixed(3);
+      }
+    }
   }, []);
 
   const step = useCallback(
@@ -1027,7 +1146,10 @@ export function GarmentRail({
     const fresh = s.x.length !== count;
     for (let i = 0; i < count; i++) {
       s.tx[i] = (xs[i] ?? 0) + (size.carousel ? pointer.current.swipe : 0);
-      s.tturn[i] = i === front ? 0 : REST;
+      /* 180°, not -180: the front faces have `backface-visibility: hidden`
+       * so the back face is already drawn there, and the spring only has to
+       * carry the garment round to it. */
+      s.tturn[i] = i === front ? (flipped ? 180 : 0) : REST;
       if (fresh || reduced) {
         s.x[i] = s.tx[i] ?? 0;
         s.vx[i] = 0;
@@ -1042,7 +1164,7 @@ export function GarmentRail({
       for (let i = 0; i < count; i++) paint(i);
     }
     kick();
-  }, [size, active, count, reduced, targets, paint, kick]);
+  }, [size, active, count, reduced, flipped, targets, paint, kick]);
 
   /* A hand run along the rail as it arrives, so the first thing a visitor
    * sees is cloth with weight rather than a still photograph of a rail. */
@@ -1073,6 +1195,7 @@ export function GarmentRail({
 
   const choose = useCallback(
     (index: number | null) => {
+      setFlipped(false);
       setActive((old) => {
         if (old === index) return old;
         if (index !== null) {
@@ -1185,6 +1308,36 @@ export function GarmentRail({
       live.current.openIndex !== null
     )
       return;
+
+    /* THE DRAUGHT.
+     *
+     * Moving a hand along a rail of clothes moves the clothes. The pointer's
+     * horizontal speed becomes an impulse on whatever it passes, falling off
+     * with distance — a quick sweep sets the whole row going, a slow one
+     * barely disturbs it. It is the difference between a row of shirts that
+     * animates when clicked and a row that is already in the room with you.
+     *
+     * Only what is near is moved, and only above a speed worth reacting to:
+     * every stray mouse move nudging ten garments is a rail that never
+     * settles. */
+    const now = performance.now();
+    const dt = now - sweep.current.t;
+    if (dt > 8) {
+      const speed = (event.clientX - sweep.current.x) / dt;
+      sweep.current = { x: event.clientX, t: now };
+      const box = stage?.getBoundingClientRect();
+      if (box && Math.abs(speed) > 0.25 && !live.current.reduced) {
+        const px = event.clientX - box.left;
+        const reach = live.current.size.h * 0.9;
+        for (let i = 0; i < live.current.count; i++) {
+          const d = Math.abs(px - (s.x[i] ?? 0));
+          if (d > reach) continue;
+          const near = 1 - d / reach;
+          impulse(i, clamp(speed * 9 * near * near, -14, 14));
+        }
+      }
+    }
+
     const hit = nearest(event.clientX, event.clientY);
     if (hit !== null) {
       stop();
@@ -1261,7 +1414,6 @@ export function GarmentRail({
     slots.current[next]?.focus({ preventScroll: true });
   };
 
-  const current = active === null ? null : items[active];
   const h = size.h;
   const boxW = h * ASPECT;
   const railY = Math.round(h * 0.07) + 10;
@@ -1270,7 +1422,20 @@ export function GarmentRail({
   if (count === 0) return null;
 
   return (
-    <div className="w-full">
+    /* THE RAIL TAKES THE WHOLE BREADTH OF THE PAGE.
+     *
+     * It is furniture, and furniture meets the walls. Giving the garment's
+     * details a column of their own beside it took a quarter of the width
+     * off the rail — and that is a quarter off every shirt on it, because
+     * the garments are sized by how much room the rail has to spread
+     * into. The details sit under the rail on the page's own grid
+     * instead (see the facts row, below).
+     *
+     * Centred in whatever box the page gives it. Three shirts at 375px
+     * are width-limited, not height-limited, so there is slack — and
+     * slack that all falls under the hems reads as the rail having sunk
+     * to the top of the section rather than as air around it. */
+    <div ref={rootRef} className="flex h-full w-full flex-col justify-center">
       <Defs uid={uid} />
 
       <div
@@ -1407,12 +1572,32 @@ export function GarmentRail({
                       style={{ transform: side === "back" ? "rotateY(180deg)" : undefined }}
                     >
                       <Hanger uid={uid} side={side} />
-                      <Cloth
-                        uid={uid}
-                        side={side}
-                        image={(side === "back" ? item.backImage : undefined) ?? item.image}
-                        gone={item.gone}
-                      />
+                      {/* The hanger stays square; everything hanging off it
+                          skews. Mirrored on the back face, which is seen from
+                          behind and so leans the other way. */}
+                      <span
+                        ref={
+                          side === "front"
+                            ? (node) => {
+                                drapes.current[i] = node;
+                              }
+                            : undefined
+                        }
+                        className="absolute inset-0 origin-top"
+                        style={{
+                          transform:
+                            side === "back"
+                              ? "skewX(calc(var(--drape, 0deg) * -1))"
+                              : "skewX(var(--drape, 0deg))",
+                        }}
+                      >
+                        <Cloth
+                          uid={uid}
+                          side={side}
+                          image={(side === "back" ? item.backImage : undefined) ?? item.image}
+                          gone={item.gone}
+                        />
+                      </span>
                       <Silhouette
                         side={side}
                         innerRef={
@@ -1459,54 +1644,92 @@ export function GarmentRail({
             </button>
           );
         })}
-      </div>
 
-      {/* On a phone the rail is one garment at a time, so it needs a position
-          readout. Full-width hit areas, not 6px dots: this is the control a
-          thumb reaches for most. */}
-      {size.carousel && count > 1 ? (
-        <div
-          className="mt-4 flex items-stretch justify-center gap-1"
-          role="group"
-          aria-label={labels.show}
-        >
-          {items.map((item, i) => (
+        {/* TURN IT AROUND.
+         *
+         * A sibling of the garments rather than a child of one: each garment is
+         * a <button>, and a button inside a button is invalid markup that
+         * browsers resolve by dropping one of them. So there is a single
+         * control, and it follows whichever garment is at the front.
+         *
+         * It exists only while a garment faces you, which is also the only
+         * time there is a back to ask for. On a phone that means it appears
+         * after the first press — the press that turns the shirt — which is
+         * the right moment rather than one press too early. */}
+        {active !== null ? (
+          <div
+            ref={flipper}
+            className="pointer-events-none absolute left-0 top-0 z-40"
+            style={{
+              /* Both axes in the transform, set once here so the first frame is
+               * composed and taken over by paint() from the next one. */
+              transform: `translate3d(${((sim.current.x[active] ?? 0) - FLIP_SIZE / 2).toFixed(1)}px, ${FLIP_TOP(h).toFixed(1)}px, 0)`,
+              opacity: 1,
+            }}
+          >
             <button
-              key={item.id}
               type="button"
-              aria-label={`${labels.show} ${item.name}`}
-              aria-current={carouselIndex === i}
               onClick={() => {
                 stop();
-                choose(i);
+                setFlipped((was) => !was);
+                /* A shove, so it turns like something with weight rather than
+                 * like a card flipping. */
+                impulse(active, flipped ? -26 : 26);
               }}
-              className="tap-area relative flex h-11 flex-1 items-center justify-center"
+              aria-label={`${labels.turn}: ${items[active]?.name ?? ""}`}
+              aria-pressed={flipped}
+              /* The chrome is inline rather than utilities: this sits on a
+               * photograph, so it needs a ground of its own to stay legible,
+               * and a utility that does not compile leaves a bare glyph on
+               * cloth — which is exactly how it first shipped. */
+              className="lb-flip pointer-events-auto flex items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid"
+              style={{
+                width: FLIP_SIZE,
+                height: FLIP_SIZE,
+                background: "color-mix(in oklab, var(--surface-deep) 72%, transparent)",
+                border: "1px solid color-mix(in oklab, var(--accent) 55%, transparent)",
+                color: "var(--accent)",
+                backdropFilter: "blur(6px)",
+                boxShadow: "0 6px 18px color-mix(in oklab, black 55%, transparent)",
+              }}
             >
-              <span
-                className={`block h-[3px] w-full transition-colors duration-300 ${carouselIndex === i ? "bg-acid" : "bg-line-strong"}`}
-              />
+              <RotateCw size={17} className={flipped ? "-scale-x-100" : undefined} />
             </button>
-          ))}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
 
-      {/* The caption. One line that answers "what am I looking at", replaced
-          by the garment's own name the moment one is turned. */}
-      <div aria-live="polite" className="mt-5 min-h-[4.5rem] text-center">
-        {current ? (
-          <>
-            <p className="font-display text-[18px] font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-text sm:text-[22px]">
-              {current.name}
-            </p>
-            {current.blurb ? (
-              <p className="mx-auto mt-2 max-w-[46ch] font-ui text-[13px] leading-[1.55] text-mute">
-                {current.blurb}
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p className="t-label mx-auto max-w-[40ch] text-mute">{caption}</p>
-        )}
+      {/* Everything under the rail, measured as one block so the garments can
+          be sized around it. */}
+      <div ref={tailRef} className="shrink-0">
+        {/* On a phone the rail is one garment at a time, so it needs a position
+          readout. Full-width hit areas, not 6px dots: this is the control a
+          thumb reaches for most. */}
+        {size.carousel && count > 1 ? (
+          <div
+            className="mt-4 flex items-stretch justify-center gap-1"
+            role="group"
+            aria-label={labels.show}
+          >
+            {items.map((item, i) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`${labels.show} ${item.name}`}
+                aria-current={carouselIndex === i}
+                onClick={() => {
+                  stop();
+                  choose(i);
+                }}
+                className="tap-area relative flex h-11 flex-1 items-center justify-center"
+              >
+                <span
+                  className={`block h-[3px] w-full transition-colors duration-300 ${carouselIndex === i ? "bg-acid" : "bg-line-strong"}`}
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {openIndex !== null && items[openIndex] ? (
@@ -1517,6 +1740,7 @@ export function GarmentRail({
           total={count}
           labels={labels}
           reduced={reduced}
+          initialSide={flipped ? "back" : "front"}
           onClose={() => {
             const index = openIndex;
             returnFocus.current = index;
@@ -1546,24 +1770,31 @@ function Detail({
   total,
   labels,
   reduced,
+  initialSide,
   onClose,
 }: {
   uid: string;
   item: RailGarment;
   index: number;
   total: number;
-  labels: { front: string; back: string; close: string; show: string; see: string };
+  labels: { front: string; back: string; close: string; show: string; see: string; turn: string };
   reduced: boolean;
+  /** the side it was showing on the rail, so lifting it off does not
+   *  silently turn it back to the front */
+  initialSide: Side;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const spinRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const [side, setSide] = useState<Side>("front");
+  const [side, setSide] = useState<Side>(initialSide);
   const [shown, setShown] = useState(false);
+  /* Opens facing whichever way it was facing on the rail: lifting a shirt
+   * off to look at its back, and having it turn itself to the front on the
+   * way up, is the component arguing with you. */
   const angle = useRef({
-    value: 0,
-    target: 0,
+    value: initialSide === "back" ? 180 : 0,
+    target: initialSide === "back" ? 180 : 0,
     velocity: 0,
     raf: 0,
     last: 0,
@@ -1800,7 +2031,7 @@ function Detail({
                   type="button"
                   aria-pressed={side === face}
                   onClick={() => turnTo(face)}
-                  className={`relative flex h-11 items-center font-ui text-[12px] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ${side === face ? "text-text" : "text-mute hover:text-text"}`}
+                  className={`relative flex h-11 min-w-11 items-center justify-center font-ui text-[12px] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ${side === face ? "text-text" : "text-mute hover:text-text"}`}
                 >
                   {face === "front" ? labels.front : labels.back}
                   <span

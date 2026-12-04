@@ -28,18 +28,19 @@ the placeholder audio — made by `bun run films` (scripts/films.mjs, needs
 ffmpeg). Replace them with the real films under the same names, or point the
 admin at the real ones, then delete the script.
 
-## The Room A film
+## The home film — the house reel
 
-`RoomFilm` (src/components/sections/RoomFilm.tsx) plays `room-a.mp4` from
-this folder. There is no video committed for it, so until a file lands here
-the section shows its poster frame — the scroll-opening, the controls and the
-layout are identical either way.
+`RoomFilm` (src/components/sections/RoomFilm.tsx) plays whatever the admin's
+**Home → Home film** points at. It ships pointing at:
 
-To make it play, add:
+    public/video/limon-bandit-house.mp4   1920×1080, 60fps, H.264 + AAC
+    public/video/limon-bandit-house.jpg   its still frame
 
-    public/video/room-a.mp4
+38 beats at 78 BPM (29.2s) of motion graphics built from the house kit:
+Sora, acid / mute / line on black, and Limon as a screen print. The last
+frame is the first frame, so the section's loop is seamless, and the
+soundtrack is on the same beat grid.
 
-Encode it muted-friendly and small: the section autoplays it on arrival,
-so it should be short, looping, and no larger than a few MB. H.264 in MP4
-covers every browser this site targets; add a `.webm` beside it and a
-second <source> if you want the smaller file for Chrome and Firefox.
+It is encoded for autoplay (muted, `+faststart`, a few MB). Replace it under
+the same name to change the film everywhere, or upload another and point the
+admin at it.

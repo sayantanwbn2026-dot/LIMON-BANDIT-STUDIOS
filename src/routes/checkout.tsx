@@ -32,7 +32,7 @@ function Checkout() {
         <nav aria-label={c.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-2 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
             <li>
-              <Link to="/" className="transition-colors duration-300 hover:text-text">
+              <Link to="/" className="tap transition-colors duration-300 hover:text-text">
                 {c.breadcrumbHome}
               </Link>
             </li>
@@ -40,7 +40,7 @@ function Checkout() {
               /
             </li>
             <li>
-              <Link to="/shop" className="transition-colors duration-300 hover:text-text">
+              <Link to="/shop" className="tap transition-colors duration-300 hover:text-text">
                 {w.checkoutCrumbShop}
               </Link>
             </li>

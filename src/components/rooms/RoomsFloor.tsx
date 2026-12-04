@@ -5,7 +5,7 @@ import { CmsImage } from "@/components/lb/CmsImage";
 import { BoundaryRule, GridRules } from "@/components/lb/GridRules";
 import { Eyebrow } from "@/components/lb/Section";
 import { ensureGsap, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
-import { getLenis } from "@/lib/smooth";
+import { scrollToTarget } from "@/lib/smooth";
 import { type Room } from "@/data/rooms";
 import { useRooms, useSection, type RoomDoc, useWords } from "@/cms/hooks";
 import { rooms as roomGeometry } from "@/data/rooms";
@@ -282,9 +282,7 @@ export function RoomsFloor() {
     setActive(i);
     const target = document.getElementById(`room-${rooms[i].id}`);
     if (!target) return;
-    const lenis = getLenis();
-    if (lenis && !prefersReducedMotion()) lenis.scrollTo(target, { offset: -120 });
-    else target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    scrollToTarget(target, { offset: -120 });
   };
 
   return (

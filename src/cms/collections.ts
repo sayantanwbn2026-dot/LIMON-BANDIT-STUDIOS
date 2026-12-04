@@ -324,6 +324,34 @@ const preloader: Collection = {
  * running invisibly.
  * ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ *
+ * MARKETING
+ *
+ * One field, on purpose. Tag Manager is a container: once its id is here,
+ * every other tool a campaign needs — analytics, a pixel, conversion
+ * events, remarketing — is added inside Google's own interface by whoever
+ * runs the marketing, with no developer and no deploy. Putting GA4 and a
+ * pixel in here as separate fields would be building a worse version of
+ * the thing the container already is.
+ * ------------------------------------------------------------------ */
+
+const marketing: Collection = {
+  key: "global.marketing",
+  title: "Marketing & tracking",
+  description:
+    "Google Tag Manager, for campaigns. Leave it empty and the site loads nothing from Google and sets no tracking cookies — which is how it ships.",
+  group: "global",
+  shape: "object",
+  fields: [
+    text("gtm", "Tag Manager container ID", {
+      mono: true,
+      max: 20,
+      placeholder: "GTM-XXXXXXX",
+      help: "From tagmanager.google.com — the code at the top of the workspace, shaped GTM- then six or seven characters. Everything else (Analytics, a Meta pixel, conversion tracking) is then added inside Tag Manager itself and needs no change here. Worth knowing: the visitor counter in this admin is cookie-free by design, and tags loaded through Tag Manager usually are not — in the UK and EU that normally means you need a consent banner.",
+    }),
+  ],
+};
+
 const look: Collection = {
   key: "global.look",
   title: "Look & feel",
@@ -352,7 +380,30 @@ const look: Collection = {
       kind: "boolean",
       name: "smooth",
       label: "Smooth scrolling",
-      help: "The weighted, eased scroll. Off gives the browser's own, which some people much prefer — and which anyone who asks their system for reduced motion already gets.",
+      help: "Off by default, and worth leaving off. On, the page keeps gliding after you stop — measured at about half a second to a second past the end of the gesture — which is the usual reason a site gets described as having broken scrolling. Off gives the browser's own scroll, the one every other site uses, and it is what anyone asking their system for reduced motion already gets.",
+    },
+    {
+      kind: "select",
+      name: "weight",
+      label: "Scroll weight",
+      help: "How closely the page follows your hand. Heavier looks better in a demo and feels worse in use: past a point it stops reading as weight and starts reading as lag, which is the usual reason a site like this gets called broken. Start at Standard. Only applies while smooth scrolling is on.",
+      options: [
+        { value: "light", label: "Light — almost the browser's own" },
+        { value: "standard", label: "Standard" },
+        { value: "heavy", label: "Heavy — cinematic" },
+      ],
+    },
+    {
+      kind: "boolean",
+      name: "depth",
+      label: "Sections arrive from depth",
+      help: "Off by default. On, each section eases up to full size as you reach it and dims as it leaves — which looks good in a demo and, measured on this page, finished dimming a section while it still filled two fifths of the screen. Leave it off unless you have looked at every section with it on.",
+    },
+    {
+      kind: "boolean",
+      name: "holds",
+      label: "Sections can hold the page",
+      help: "The shirt rail and the record rail each stop the page for a moment so you can use them. Off lets everything scroll straight past, which is the fix if the page ever feels stuck.",
     },
   ],
 };
@@ -512,13 +563,19 @@ const featured: Collection = {
 
 const homeHero: Collection = {
   key: "page.home.hero",
-  title: "Hero button",
+  title: "Opening screen",
   description:
-    "The button in the bottom corner of the opening screen. The big LIMON BANDIT lettering is the logo and is not editable here.",
+    "The line and the button along the bottom of the opening screen. The big LIMON BANDIT lettering is the logo and is not editable here.",
   group: "page",
   page: "home",
   shape: "object",
   fields: [
+    area("standfirst", "The line under the logo", {
+      rows: 2,
+      max: 130,
+      placeholder: "Four recording rooms, an independent label, a Kolkata-printed merch line.",
+      help: "One sentence saying what the house is, for somebody who has just arrived and only knows the name. It sits bottom-left on a desktop and above the button on a phone. Leave it empty and the opening screen is the logo and the button alone.",
+    }),
     text("cta", "Button label", {
       required: true,
       max: 24,
@@ -613,9 +670,9 @@ const wall: Collection = {
 
 const film: Collection = {
   key: "page.home.film",
-  title: "Room A film",
+  title: "Home film",
   description:
-    "The full-screen film on the home page. Until a video is set, the still frame shows on its own and the play controls stay hidden.",
+    "The full-screen film on the home page — the house reel ships here. Until a video is set, the still frame shows on its own and the play controls stay hidden.",
   group: "page",
   page: "home",
   shape: "object",
@@ -1258,6 +1315,97 @@ const products: Collection = {
   ],
 };
 
+/* ------------------------------------------------------------------ *
+ * THE RAIL
+ *
+ * The featured merchandise, and the only part of the shop that is not a
+ * grid. It hangs on the home page after the rooms and under the shop's
+ * masthead, and what goes on it is chosen here rather than worked out from
+ * the catalogue.
+ *
+ * WHY IT IS ITS OWN LIST AND NOT A FLAG ON A PRODUCT. The rail shows a
+ * garment front and back, turning, at the size of a small poster. That
+ * wants two photographs taken for it — the print on the chest and the
+ * print on the back — and most products in the catalogue have neither.
+ * Deriving the rail from "every product of kind tee" gave it whatever
+ * photograph the grid happened to use, which is a 4:5 crop of a tee on a
+ * table. A separate list is the admission that this section needs its own
+ * pictures.
+ *
+ * TEN IS THE CEILING and the admin enforces it. Past ten the hangers are
+ * narrower than a thumb on a phone and the rail stops being something you
+ * can handle, which is the only reason it exists.
+ *
+ * The product link is what ties a piece back to the catalogue: fill it in and
+ * "See the piece" opens that product; leave it empty and the rail is a
+ * display case rather than a way in.
+ * ------------------------------------------------------------------ */
+
+const rail: Collection = {
+  key: "commerce.rail",
+  title: "Featured merchandise — the rail",
+  description:
+    "The shirts that hang on the rail, front and back. Up to ten. Everything else in the shop stays in the grid.",
+  group: "commerce",
+  shape: "list",
+  titleField: "title",
+  itemNoun: "piece",
+  max: 10,
+  fields: [
+    text("id", "Rail id", {
+      required: true,
+      mono: true,
+      placeholder: "r01",
+      help: "Any short, unique word. Only used to tell the rows apart.",
+    }),
+    text("title", "Title", { required: true, help: "Shown under the rail when it is turned." }),
+    text("by", "By", { help: 'Artist, or "House Merch".' }),
+    image(
+      "front",
+      "Front design",
+      1000,
+      1250,
+      "Portrait 4:5. The print as it is seen on the chest. It is cut to the shape of the shirt, so a flat-on photograph of the garment, or the artwork itself on a plain ground, both work — a shot at an angle does not.",
+    ),
+    image(
+      "back",
+      "Back design",
+      1000,
+      1250,
+      "The same, for the back. Leave it empty and turning the shirt around shows the front again, which is right for a piece printed on one side only.",
+    ),
+    num("price", "Price", {
+      min: 0,
+      step: 1,
+      prefix: "₹",
+      help: "Whole rupees. Shown on the hang tag.",
+    }),
+    num("compareAt", "Was price", {
+      min: 0,
+      step: 1,
+      prefix: "₹",
+      help: "Optional. Struck through under the price.",
+    }),
+    area("blurb", "Blurb", { rows: 2, max: 140, help: "One line, shown under the name." }),
+    strings("details", "Facts", {
+      itemLabel: "Fact",
+      max: 4,
+      help: 'Short, on the tag in the full view: "240 gsm", "S–XXL", "Screen printed".',
+    }),
+    text("product", "Links to product id", {
+      mono: true,
+      placeholder: "p01",
+      help: 'The product this is, so "See the piece" opens its page. Must match a Product id above.',
+    }),
+    {
+      kind: "boolean",
+      name: "gone",
+      label: "Sold out",
+      help: "The cloth goes grey and the tag says so. It stays on the rail.",
+    },
+  ],
+};
+
 const offers: Collection = {
   key: "commerce.offers",
   title: "Discount codes",
@@ -1510,6 +1658,7 @@ export const collections: Collection[] = [
   nav,
   seo,
   searchSharing,
+  marketing,
   look,
   preloader,
   tickers,
@@ -1562,6 +1711,7 @@ export const collections: Collection[] = [
   contactTravel,
   // commerce
   products,
+  rail,
   offers,
   shipping,
   // the wording around all of it, one document per area
