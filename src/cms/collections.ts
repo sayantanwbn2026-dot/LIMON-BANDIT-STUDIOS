@@ -12,6 +12,7 @@ import {
 import { HOME_SECTIONS } from "./home-sections";
 import { seeds } from "./seeds";
 import { WORDS, WORD_DOCS, wordLabel, type WordArea } from "./words";
+import { REEL_MAX } from "@/lib/reel";
 
 /**
  * Everything on this site that a person is allowed to change.
@@ -691,6 +692,110 @@ const film: Collection = {
       900,
       "Landscape 16:9. Shown before the film plays, and instead of it when there is no video.",
     ),
+  ],
+};
+
+/* The reel's own words and numbers. Lengths come from lib/reel, which the
+ * reel caps at too; past them a word would not fit the space it was
+ * designed for, so the field stops taking letters instead. */
+const R = REEL_MAX;
+const reel: Collection = {
+  key: "page.home.reel",
+  title: "House reel — words & numbers",
+  description:
+    "Every word and number inside the home page film. The reel shows them in capitals and fits each one to its space. While nothing here differs from the original, the home page plays the rendered film; change anything and it plays the reel live with your words (Reset brings the rendered film back). The preview plays your edits before you save. The end title, LIMON BANDIT, stays: its O is the circle the whole film is built from.",
+  group: "page",
+  page: "home",
+  shape: "object",
+  preview: "reel",
+  fields: [
+    {
+      kind: "group",
+      name: "chapters",
+      label: "Chapter names",
+      help: "Top-left of each scene, with its number top-right.",
+      fields: [
+        text("label", "01 — the record", { max: R.chapter, required: true }),
+        text("rooms", "02 — the rooms", { max: R.chapter, required: true }),
+        text("crew", "03 — the crew", { max: R.chapter, required: true }),
+        text("merch", "04 — the tee", { max: R.chapter, required: true }),
+        text("print", "04 — the print", { max: R.chapter, required: true }),
+        text("numbers", "05 — the numbers", { max: R.chapter, required: true }),
+        text("shop", "06 — the shop", { max: R.chapter, required: true }),
+        text("house", "07 — the house", { max: R.chapter, required: true }),
+      ],
+    },
+    {
+      kind: "group",
+      name: "rooms",
+      label: "The four rooms",
+      help: "Typed out in acid in scene 2, and on the side of the house in the last scene.",
+      fields: [
+        text("one", "Room 1", { max: R.room, required: true }),
+        text("two", "Room 2", { max: R.room, required: true }),
+        text("three", "Room 3", { max: R.room, required: true }),
+        text("four", "Room 4", { max: R.room, required: true }),
+      ],
+    },
+    {
+      kind: "group",
+      name: "crew",
+      label: "The crew",
+      help: "Roll up over the rooms in scene 3, and fill the left side of the house.",
+      fields: [
+        text("one", "Crew 1", { max: R.crew, required: true }),
+        text("two", "Crew 2", { max: R.crew, required: true }),
+        text("three", "Crew 3", { max: R.crew, required: true }),
+        text("four", "Crew 4", { max: R.crew, required: true }),
+      ],
+    },
+    {
+      kind: "list",
+      name: "stats",
+      label: "The numbers",
+      help: "Scene 5: four pillars rise and each number counts up from zero. Up to 99,999; decimals 0–2 (4.2 with one decimal reads 4.2).",
+      titleField: "label",
+      itemNoun: "number",
+      min: 4,
+      max: 4,
+      fields: [
+        num("value", "Number", { min: 0, max: 99999, step: 0.01, required: true }),
+        num("decimals", "Decimal places", { min: 0, max: 2, step: 1 }),
+        text("unit", "After the number", {
+          max: R.unit,
+          placeholder: "K+",
+          help: "K+, M+, +, HRS — or leave empty.",
+        }),
+        text("label", "Label", { max: R.statLabel, required: true }),
+      ],
+    },
+    {
+      kind: "group",
+      name: "product",
+      label: "The product card",
+      help: "Scene 6: the card that lands, the size that is picked and the button that is pressed.",
+      fields: [
+        text("title", "Product name", { max: R.title, required: true }),
+        text("price", "Price", { max: R.price, required: true, placeholder: "₹1,400" }),
+        text("line", "Line under the name", { max: R.line, required: true }),
+        text("add", "Button", { max: R.add, required: true }),
+        text("added", "Button once pressed", { max: R.added, required: true }),
+      ],
+    },
+    {
+      kind: "group",
+      name: "record",
+      label: "The record",
+      fields: [
+        text("ring", "Words around the label", {
+          max: R.ring,
+          required: true,
+          help: "Set around the acid centre of the record, and repeated round the circle.",
+        }),
+        text("badge", "Under the record, on the house", { max: R.badge, required: true }),
+      ],
+    },
+    text("subtitle", "Line under LIMON BANDIT at the end", { max: R.subtitle, required: true }),
   ],
 };
 
@@ -1673,6 +1778,7 @@ export const collections: Collection[] = [
   metrics,
   wall,
   film,
+  reel,
   testimonials,
   processSteps,
   // rooms

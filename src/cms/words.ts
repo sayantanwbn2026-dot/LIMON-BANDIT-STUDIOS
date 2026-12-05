@@ -205,6 +205,7 @@ const home = {
   filmPause: "Pause the film",
   filmMute: "Mute the film",
   filmUnmute: "Unmute the film",
+  filmFullscreen: "Watch the film full screen",
   journalReadAll: "Read everything",
   servicesCovers: "Covers",
   rosterCta: "Hear the label",

@@ -7,6 +7,7 @@ import { chapters as compiledChapters, type Chapter, type ChapterKey } from "@/d
 import { isPlayable } from "@/lib/video";
 import type { LookDoc } from "@/lib/look";
 import type { PreloaderDoc } from "@/lib/preloader";
+import type { ReelDoc } from "@/lib/reel";
 import { pickMascot, type Mascot } from "./mascot";
 import { WORDS, WORD_DOCS, type WordArea, type Words } from "./words";
 
@@ -380,6 +381,8 @@ export const useWall = () => useList<WallDoc>("page.home.wall");
 
 export type FilmDoc = { video: string; poster: ImageKey | string };
 export const useFilm = () => useDoc<FilmDoc>("page.home.film");
+/** The house reel's words and numbers — see lib/reel. */
+export const useReel = () => useDoc<Partial<ReelDoc>>("page.home.reel");
 
 export type TestimonialDoc = {
   quote: string;

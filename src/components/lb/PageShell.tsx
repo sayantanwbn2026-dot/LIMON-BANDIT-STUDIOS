@@ -66,7 +66,7 @@ function DefaultHero({ chapter: key }: { chapter: ChapterKey }) {
           change in its own right. */}
       <div className="shell relative z-[2] pb-[96px] pt-[120px]">
         <nav aria-label={w.breadcrumb}>
-          <ol className="flex flex-wrap items-center gap-2 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
+          <ol className="flex flex-wrap items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.16em] text-mute md:text-[10px]">
             <li>
               <Link to="/" className="tap transition-colors duration-300 hover:text-text">
                 {w.breadcrumbHome}

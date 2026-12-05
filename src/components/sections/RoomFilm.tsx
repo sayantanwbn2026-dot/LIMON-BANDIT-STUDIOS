@@ -1,10 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, Pause, Play } from "lucide-react";
+import { Volume2, VolumeX, Pause, Play, Maximize } from "lucide-react";
 import { GridRules } from "@/components/lb/GridRules";
 import { MarginNotes, Eyebrow } from "@/components/lb/Section";
 import { images, type ImageEntry } from "@/generated/images";
 import { ensureGsap, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
-import { useFilm, useSection, useWords } from "@/cms/hooks";
+import { useFilm, useReel, useSection, useWords } from "@/cms/hooks";
+import {
+  REEL_POSTER_SECONDS,
+  REEL_SECONDS,
+  REEL_SOUNDTRACK,
+  REEL_URL,
+  reelEdited,
+  reelHash,
+} from "@/lib/reel";
+
+/** Play and pause, the same whether the film is a <video> or the live reel. */
+type Player = { play: () => Promise<boolean>; pause: () => void; paused: () => boolean };
 
 /**
  * The home film — the house reel, opening to full screen as you scroll.
@@ -56,20 +67,131 @@ export function RoomFilm() {
   const copy = useSection("home", "film");
   const w = useWords("home");
   const film = useFilm();
-  const custom = film.video?.trim() ?? "";
-  const src = custom || HOUSE_REEL;
+  const reelDoc = useReel();
+  const chosen = film.video?.trim() ?? "";
+  /* "The house reel" is the default and also what the live CMS names
+   * explicitly; either way it is the reel, not an editor's own film. */
+  const isHouse = !chosen || chosen === HOUSE_REEL;
+  const src = isHouse ? HOUSE_REEL : chosen;
   /* The editor's still belongs to the editor's film; the reel has its own. */
-  const poster = custom ? posterUrl(film.poster ?? "") : HOUSE_REEL_POSTER;
+  const poster = isHouse ? HOUSE_REEL_POSTER : posterUrl(film.poster ?? "");
+  /* LIVE: the house reel with words an editor has changed (Home → "House
+   * reel — words & numbers"). A rendered MP4 cannot know them, so the reel
+   * is drawn in the page from its source instead — see lib/reel. Unchanged,
+   * the MP4 plays: motion-blurred, frame-exact, the same on every device. */
+  const live = isHouse && reelEdited(reelDoc);
+  const reelSrc = `${REEL_URL}?live=1${reelHash(reelDoc)}`;
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const reelFrame = useRef<HTMLIFrameElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const livePlayer = useRef<Player | null>(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  /* an iPhone cannot put an iframe full screen; only learnable after mount */
+  const [canFullscreen, setCanFullscreen] = useState(true);
+  useEffect(() => {
+    setCanFullscreen(!live || Boolean(document.fullscreenEnabled));
+  }, [live]);
+
+  /* One interface over both kinds of film, for the scroll trigger and the
+   * buttons. Read through a ref so the trigger (set up once) always reaches
+   * the film that is mounted now. */
+  const player = (): Player | null => {
+    if (live) return livePlayer.current;
+    const v = video.current;
+    if (!v || !v.currentSrc) return null;
+    return {
+      play: () =>
+        v
+          .play()
+          .then(() => true)
+          .catch(() => false),
+      pause: () => v.pause(),
+      paused: () => v.paused,
+    };
+  };
+  const playerRef = useRef(player);
+  playerRef.current = player;
+
+  /* ---- the live reel: the page owns the clock and the sound ----
+   * The soundtrack is an <audio> here, in the page, because unmuting is
+   * only allowed from a click in the same document as the sound; the
+   * iframe just draws whatever moment it is told. When the audio plays it
+   * is the clock (picture and kick drum stay locked); if it cannot, the
+   * picture keeps time from performance.now. */
+  useEffect(() => {
+    if (!live) return;
+    const f = reelFrame.current;
+    const a = audio.current;
+    if (!f) return;
+    type ReelWindow = Window & { seek?: (t: number) => void; ready?: Promise<unknown> };
+    const win = () => f.contentWindow as ReelWindow | null;
+    let ready = false;
+    let raf = 0;
+    let running = false;
+    let start = 0;
+    let offset = 0;
+    const now = () =>
+      a && !a.paused && a.readyState >= 2
+        ? a.currentTime % REEL_SECONDS
+        : (offset + (performance.now() - start) / 1000) % REEL_SECONDS;
+    const onLoad = () => {
+      const w = win();
+      void w?.ready?.then(() => {
+        ready = true;
+        if (!running) w.seek?.(REEL_POSTER_SECONDS);
+      });
+    };
+    f.addEventListener("load", onLoad);
+    if (win()?.ready) onLoad();
+    const tick = () => {
+      if (ready) win()?.seek?.(now());
+      raf = requestAnimationFrame(tick);
+    };
+    livePlayer.current = {
+      play: async () => {
+        if (running) return true;
+        running = true;
+        start = performance.now();
+        if (a) {
+          try {
+            if (a.readyState >= 1) a.currentTime = offset;
+            await a.play();
+          } catch {
+            /* the picture keeps its own time */
+          }
+        }
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(tick);
+        return true;
+      },
+      pause: () => {
+        if (!running) return;
+        offset = now();
+        running = false;
+        a?.pause();
+        cancelAnimationFrame(raf);
+      },
+      paused: () => !running,
+    };
+    return () => {
+      f.removeEventListener("load", onLoad);
+      cancelAnimationFrame(raf);
+      a?.pause();
+      livePlayer.current = null;
+      setPlaying(false);
+    };
+  }, [live, reelSrc]);
+
+  useEffect(() => {
+    if (audio.current) audio.current.muted = muted;
+  }, [muted, live]);
 
   useEffect(() => {
     const el = root.current;
     const frame = stage.current;
-    const v = video.current;
     if (!el || !frame) return;
 
     const gsap = ensureGsap();
@@ -77,12 +199,20 @@ export function RoomFilm() {
 
     const reduced = prefersReducedMotion();
 
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      /* Reduced motion gets the frame open and still — the film is the
-       * content, the opening is not. */
-      if (reduced) {
-        gsap.set(frame, { clipPath: OPEN });
-      } else {
+      /* The window-opening is a desktop move. Reduced motion gets the frame
+       * open and still — the film is the content, the opening is not — and
+       * so does a phone: a 16:9 film on a portrait screen is a 211px strip,
+       * and opening a window onto it across a screen and a half of black
+       * was mostly black. On a phone it is an ordinary 16:9 player in the
+       * page (see the stage's classes), open from the start. */
+      mm.add({ wide: "(min-width: 768px)", calm: "(prefers-reduced-motion: reduce)" }, (c) => {
+        const { wide, calm } = c.conditions as { wide: boolean; calm: boolean };
+        if (!wide || calm) {
+          gsap.set(frame, { clipPath: OPEN });
+          return;
+        }
         gsap.fromTo(
           frame,
           { clipPath: CLOSED },
@@ -101,7 +231,7 @@ export function RoomFilm() {
             },
           },
         );
-      }
+      });
 
       /* Play only while it is on screen. A muted, looping video left
        * decoding above the fold is the kind of thing that quietly costs a
@@ -111,25 +241,25 @@ export function RoomFilm() {
         start: "top 70%",
         end: "bottom 30%",
         onToggle: (self) => {
-          /* Read the ref now rather than the one captured at mount, and
-           * skip when there is no film to play. */
-          const v = video.current;
-          if (!v || !v.currentSrc) return;
+          /* Whichever film is mounted now; skip when there is none. */
+          const p = playerRef.current();
+          if (!p) return;
           if (self.isActive && !reduced) {
-            v.play()
-              .then(() => setPlaying(true))
-              /* Autoplay can still be refused; the poster stays up and the
-               * play control is there, which is the correct outcome. */
-              .catch(() => setPlaying(false));
+            /* Autoplay can still be refused; the poster stays up and the
+             * play control is there, which is the correct outcome. */
+            void p.play().then((ok) => setPlaying(ok));
           } else {
-            v.pause();
+            p.pause();
             setPlaying(false);
           }
         },
       });
     }, el);
 
-    return () => ctx.revert();
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
 
   /* The CMS can supply (or change) the film after the element mounted; a
@@ -139,16 +269,41 @@ export function RoomFilm() {
   }, [src]);
 
   const toggle = () => {
-    const v = video.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play()
-        .then(() => setPlaying(true))
-        .catch(() => setPlaying(false));
+    const p = player();
+    if (!p) return;
+    if (p.paused()) {
+      void p.play().then((ok) => setPlaying(ok));
     } else {
-      v.pause();
+      p.pause();
       setPlaying(false);
     }
+  };
+
+  /* Full screen. The stage, not the <video>, where the browser allows it, so
+   * the house's own play and sound controls come along; a phone turned
+   * sideways then gets the whole film. An iPhone only lets a <video> itself
+   * go full screen, into its native player, which carries its own controls.
+   * On Android the screen is asked to turn landscape as well — a request a
+   * browser is free to refuse. */
+  const fullscreen = () => {
+    const frame = stage.current;
+    const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!frame) return;
+    const landscape = () => {
+      const o = screen.orientation as ScreenOrientation & {
+        lock?: (o: string) => Promise<void>;
+      };
+      o?.lock?.("landscape").catch(() => {});
+    };
+    if (frame.requestFullscreen) {
+      frame
+        .requestFullscreen()
+        .then(landscape)
+        .catch(() => v?.webkitEnterFullscreen?.());
+    } else {
+      v?.webkitEnterFullscreen?.();
+    }
+    if (player()?.paused()) toggle();
   };
 
   return (
@@ -181,38 +336,62 @@ export function RoomFilm() {
         ref={root}
         aria-label={w.filmLabel}
         /* Two viewports on a desktop: one to open in, one to watch through.
-         * 1.4 on a phone. At 200vh this was 1,624px of scrolling on a 375px
-         * screen — and with no film in the repository yet, all of it spent
-         * opening a frame onto a still photograph. The opening is kept; it
-         * is the moment. What shrinks is the hold after it, and because the
-         * scrub ends at "50% top" of this container, the open-then-hold
-         * proportion comes along automatically. svh on the phone for the
-         * same reason the hero uses it: vh is the large viewport and would
-         * shift as the URL bar retracts. */
-        className="relative h-[140svh] w-full md:h-[200vh]"
+         * On a phone it is only as tall as the film — a full-width 16:9
+         * player in the page, no pin and no hold. It used to be 140svh of
+         * scroll with a 211px strip of film in the middle of a black
+         * screen; the reel letterboxes on a portrait phone however it is
+         * framed, so the frame might as well be the film's own shape. */
+        className="relative w-full md:h-[200vh]"
       >
-        <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        <div className="relative aspect-video w-full overflow-hidden md:sticky md:top-0 md:aspect-auto md:h-[100svh]">
           <GridRules tone="dark" />
 
-          <div ref={stage} className="absolute inset-0" style={{ clipPath: CLOSED }}>
-            <video
-              ref={video}
-              /* contain, not cover: the house reel sets type and UI right out to
-               * the 16:9 edges, and cover would crop them on anything narrower —
-               * a portrait phone kept only the middle third. The film's ground is
-               * the same #050505 as this stage, so the bars are invisible, and a
-               * 16:9 screen is still filled edge to edge. */
-              className="h-full w-full object-contain"
-              poster={poster}
-              muted={muted}
-              loop
-              playsInline
-              preload="metadata"
-              /* No `controls`: the page supplies its own, so the film keeps
-               * the house's chrome instead of the browser's. */
-            >
-              {src ? <source src={src} type="video/mp4" /> : null}
-            </video>
+          {/* Closed (the window) only from md up, and only until the scrub
+           * runs; a phone's first paint is already open, so there is no
+           * jump when the script arrives. The ground is the stage's colour
+           * so the letterbox stays invisible in full screen. */}
+          <div
+            ref={stage}
+            className="absolute inset-0 bg-surface-deep [clip-path:inset(0%)] md:[clip-path:inset(21%_19%_21%_19%)]"
+          >
+            {live ? (
+              <>
+                {/* The reel itself, drawn with the CMS's words. Not a
+                 * focus stop and not clickable: the house's own controls
+                 * below drive it, as they drive the <video>. It fits
+                 * itself 16:9 inside the frame on #050505, like the MP4's
+                 * object-contain. Lazy, because it sits far down the page. */}
+                <iframe
+                  ref={reelFrame}
+                  src={reelSrc}
+                  title={w.filmLabel}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 h-full w-full border-0"
+                />
+                <audio ref={audio} src={REEL_SOUNDTRACK} loop muted preload="none" />
+              </>
+            ) : (
+              <video
+                ref={video}
+                /* contain, not cover: the house reel sets type and UI right out to
+                 * the 16:9 edges, and cover would crop them on anything narrower —
+                 * a portrait phone kept only the middle third. The film's ground is
+                 * the same #050505 as this stage, so the bars are invisible, and a
+                 * 16:9 screen is still filled edge to edge. */
+                className="h-full w-full object-contain"
+                poster={poster}
+                muted={muted}
+                loop
+                playsInline
+                preload="metadata"
+                /* No `controls`: the page supplies its own, so the film keeps
+                 * the house's chrome instead of the browser's. */
+              >
+                {src ? <source src={src} type="video/mp4" /> : null}
+              </video>
+            )}
 
             {/* Nothing is laid over the picture — no scrim, no CRT ruling, no
              * slate, no title. The film is the content and it plays clean.
@@ -224,13 +403,16 @@ export function RoomFilm() {
             {/* Controls only. An autoplaying film has to be stoppable, so
              * these stay — icon buttons with labels for assistive tech, no
              * visible type on the picture. */}
-            <div hidden={!src} className="absolute inset-x-0 bottom-0 flex justify-end p-6 md:p-8">
-              <div className="flex shrink-0 items-center gap-3">
+            <div
+              hidden={!src}
+              className="absolute inset-x-0 bottom-0 flex justify-end p-3 md:p-8 [:fullscreen_&]:p-[max(1.5rem,env(safe-area-inset-bottom))]"
+            >
+              <div className="flex shrink-0 items-center gap-2 md:gap-3">
                 <button
                   type="button"
                   onClick={toggle}
                   aria-label={playing ? w.filmPause : w.filmPlay}
-                  className="flex h-12 w-12 items-center justify-center border border-line bg-surface-deep/70 text-text transition-colors duration-300 hover:border-acid-type"
+                  className="flex h-11 w-11 items-center justify-center border border-line bg-surface-deep/70 md:h-12 md:w-12 text-text transition-colors duration-300 hover:border-acid-type"
                 >
                   {playing ? <Pause size={16} /> : <Play size={16} />}
                 </button>
@@ -239,9 +421,18 @@ export function RoomFilm() {
                   onClick={() => setMuted((m) => !m)}
                   aria-label={muted ? w.filmUnmute : w.filmMute}
                   aria-pressed={!muted}
-                  className="flex h-12 w-12 items-center justify-center border border-line bg-surface-deep/70 text-text transition-colors duration-300 hover:border-acid-type"
+                  className="flex h-11 w-11 items-center justify-center border border-line bg-surface-deep/70 md:h-12 md:w-12 text-text transition-colors duration-300 hover:border-acid-type"
                 >
                   {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={fullscreen}
+                  hidden={!canFullscreen}
+                  aria-label={w.filmFullscreen}
+                  className="flex h-11 w-11 items-center justify-center border border-line bg-surface-deep/70 md:h-12 md:w-12 text-text transition-colors duration-300 hover:border-acid-type [:fullscreen_&]:hidden"
+                >
+                  <Maximize size={16} />
                 </button>
               </div>
             </div>

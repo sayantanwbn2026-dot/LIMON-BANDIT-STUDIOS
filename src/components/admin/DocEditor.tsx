@@ -4,6 +4,7 @@ import { FieldRenderer, ListEditor } from "./Fields";
 import { blankRecord, type Collection } from "@/cms/schema";
 import { seeds } from "@/cms/seeds";
 import { resetToSeed, saveDocument } from "@/cms/admin";
+import { ReelPreview } from "./ReelPreview";
 
 /**
  * One editable section.
@@ -154,6 +155,7 @@ export function DocEditor({
       ) : null}
 
       <div className="p-6">
+        {collection.preview === "reel" ? <ReelPreview draft={draft} /> : null}
         {collection.shape === "list" ? (
           <ListEditor
             field={{

@@ -307,7 +307,7 @@ export function ContactForm() {
                       type="button"
                       onClick={() => setIntent(i.id)}
                       aria-pressed={on}
-                      className={`flex h-11 items-center px-4 font-ui text-[11px] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ${
+                      className={`flex h-11 items-center px-4 font-ui text-[12px] font-bold uppercase tracking-[0.14em] transition-colors md:text-[11px] duration-300 ${
                         on
                           ? "bg-acid text-accent-text"
                           : "border border-line text-mute hover:border-acid-type hover:text-text"

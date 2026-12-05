@@ -194,6 +194,26 @@ export function Hero() {
     };
   }, []);
 
+  /* ---- the stations' height, for the mascot to stand on (phones) ----
+   * On a phone Limon used to be anchored at 18svh from the bottom while
+   * the line and the button stacked up from 52px, so the line landed on
+   * his speakers at every size: 63px deep on a 568pt SE, 42 on a 360×780
+   * Android, 14 even on a Pro Max. Grey text across a busy picture is the
+   * one thing on the first screen nobody could read. The stations' real
+   * height (the line wraps differently per width, and the CMS can change
+   * it) goes into a variable, and his box is placed on top of it — see
+   * the mascot's classes. Desktop sets its own bottom and ignores this. */
+  useEffect(() => {
+    const el = root.current;
+    const st = stationsRef.current;
+    if (!el || !st || typeof ResizeObserver === "undefined") return;
+    const set = () => el.style.setProperty("--hero-stations", `${Math.round(st.offsetHeight)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(st);
+    return () => ro.disconnect();
+  }, []);
+
   /* ---- two-layer pointer parallax ---- */
   useEffect(() => {
     const el = root.current;
@@ -225,8 +245,11 @@ export function Hero() {
     <section
       ref={root}
       data-hero
-      className="relative w-full overflow-hidden bg-surface-deep"
-      style={{ height: "100svh", minHeight: 680 }}
+      /* 540 on a phone, 680 from md up. 680 everywhere meant a 568pt
+       * iPhone SE got a hero taller than its screen, with "Book the room"
+       * below the fold — the one button the first screen exists for. */
+      className="relative min-h-[540px] w-full overflow-hidden bg-surface-deep md:min-h-[680px]"
+      style={{ height: "100svh" }}
     >
       {/* soft lit centre */}
       <span
@@ -374,11 +397,20 @@ export function Hero() {
        * here, and an overflow the moment the art changes shape: a square
        * mascot at 52svh is 439px wide on a 390px screen. Bounding the width
        * too means any replacement letterboxes inside the frame instead of
-       * pushing the page sideways. */}
+       * pushing the page sideways.
+       *
+       * PHONES: he stands ON the stations, 12px clear of the line — the
+       * stations sit 52px up, plus their measured height
+       * (--hero-stations, set by the effect above; 130px is a two-line
+       * line, a 32px gap and the 56px button, so the server's guess is
+       * right before it is measured). His height is 52svh where there is
+       * room for it and less where there is not: whatever the section has
+       * left once the stations and the top 26% (the bar and the top of
+       * the wordmark, which his head is meant to clear) are taken. */}
       <div
         ref={limonWrapRef}
         data-limon
-        className="pointer-events-none absolute bottom-[18svh] left-1/2 z-[5] h-[52svh] w-[92vw] max-w-[560px] -translate-x-1/2 md:bottom-[8svh] md:h-[54vh] md:w-[54vw] lg:h-[62vh] lg:w-[48vw] lg:max-w-[720px] 2xl:h-[68vh]"
+        className="pointer-events-none absolute bottom-[calc(var(--hero-stations,130px)_+_64px_+_env(safe-area-inset-bottom,0px))] left-1/2 z-[5] h-[min(52svh,calc(100%_-_var(--hero-stations,130px)_-_64px_-_26%))] w-[92vw] max-w-[560px] -translate-x-1/2 md:bottom-[8svh] md:h-[54vh] md:w-[54vw] lg:h-[62vh] lg:w-[48vw] lg:max-w-[720px] 2xl:h-[68vh]"
       >
         {/* scene layer — the tilt pivots on his stance, not his centre */}
         <div ref={limonRef} className="h-full w-full" style={{ transformOrigin: "50% 85%" }}>

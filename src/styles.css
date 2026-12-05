@@ -521,21 +521,13 @@
 }
 
 /* ---------------- short-phone hero ----------------
- * 52svh of mascot is right on a 844pt screen and wrong on a 667pt one: at
- * SE height his feet land 8px off the CTA and his head clears the wordmark
- * entirely, so the figure stops overlapping the type and the poster comes
- * apart into three stacked objects.
- *
- * Height, not width, is the thing that ran out — hence a height query. It
- * is paired with the width bound so a short, wide desktop window (a laptop
- * with devtools docked) never picks up phone geometry.
+ * There used to be a height query here (max-height: 700px) that set the
+ * mascot to 48svh tall, 21svh up. Fractions of the screen cannot know how
+ * tall the line and the button below him are, so on a 568pt SE he stood
+ * 63px into the line. The hero now places him on the stations' measured
+ * height and shrinks him to the room that is left (Hero.tsx, data-limon),
+ * which covers short phones without a separate rule.
  * -------------------------------------------------- */
-@media (max-width: 767px) and (max-height: 700px) {
-  [data-hero] [data-limon] {
-    height: 48svh;
-    bottom: 21svh;
-  }
-}
 
 /* ---------------- mobile hit areas ----------------
  * WCAG 2.5.8 asks for 24x24 CSS px. The house CTA is a 12px uppercase label
@@ -888,6 +880,13 @@ a:has(> .wipe-underline)::before,
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  /* 12 on a phone. The phone audit (320–430px, every page) found these
+   * uppercase labels — breadcrumbs, "Quantity", "Size · required", the
+   * legal page's section names — the smallest text on the site, at the
+   * very bottom of what a small screen held at arm's length reads well. */
+  @media (max-width: 47.99rem) {
+    font-size: 12px;
+  }
 }
 
 @utility t-lead {

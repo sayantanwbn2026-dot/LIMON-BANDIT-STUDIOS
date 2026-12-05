@@ -44,3 +44,26 @@ soundtrack is on the same beat grid.
 It is encoded for autoplay (muted, `+faststart`, a few MB). Replace it under
 the same name to change the film everywhere, or upload another and point the
 admin at it.
+
+### Its words and numbers are editable
+
+The reel is drawn from code, and its source ships with the site in
+`public/reel/` (index.html, the Sora files, Limon's two prints). Every word
+and number in it — the chapter names, the four rooms, the crew, the four
+stats, the product card, the record's ring and badge, the closing line — is
+set in the admin under **Home → House reel — words & numbers**, with a live
+preview that plays the unsaved draft.
+
+- While nothing there differs from the original, the home page plays
+  `limon-bandit-house.mp4` (motion-blurred, frame-exact).
+- Change anything and it plays `public/reel/` live in the page with those
+  words, keeping time to `limon-bandit-house.m4a` — the MP4's own
+  soundtrack, extracted (`ffmpeg -i limon-bandit-house.mp4 -vn -c:a copy`).
+  **Reset** in the admin brings the MP4 back.
+- The end title, LIMON BANDIT, is fixed: its O is the circle the film is
+  built from.
+
+`src/lib/reel.ts` holds the defaults and limits; `reel.test.ts` fails if they
+drift from `DEFAULT_DATA` in the reel. To re-render the MP4 with new words,
+use the source in `showreel.local/` (render.mjs) with the words written into
+its defaults.

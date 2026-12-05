@@ -8,6 +8,7 @@ import { featured } from "@/data/featured";
 import { DEFAULT_HOME_ORDER } from "./home-sections";
 import { HOUSE_MASCOT, HOUSE_MASCOT_ALT } from "./mascot";
 import { WORDS, WORD_DOCS, type WordArea } from "./words";
+import { REEL_DEFAULTS } from "@/lib/reel";
 import { metrics } from "@/data/metrics";
 import { wall } from "@/data/wall";
 import { testimonials } from "@/data/testimonials";
@@ -346,6 +347,9 @@ export const seeds: Record<string, unknown> = {
     video: "/video/limon-bandit-house.mp4",
     poster: "/video/limon-bandit-house.jpg",
   },
+  /* The reel's words and numbers. Matching these, the home page plays the
+   * rendered MP4; change any of them and it plays the reel live. */
+  "page.home.reel": REEL_DEFAULTS,
   "page.home.wall": wall.map((w) => ({
     src: w.src,
     alt: w.alt,

@@ -26,7 +26,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
         <header className="shell relative z-[2] pb-14 pt-[72px]">
           <nav aria-label={w.breadcrumb}>
-            <ol className="flex flex-wrap items-center gap-2 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
+            <ol className="flex flex-wrap items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.16em] text-mute md:text-[10px]">
               <li>
                 <Link to="/" className="tap transition-colors duration-300 hover:text-text">
                   {w.breadcrumbHome}

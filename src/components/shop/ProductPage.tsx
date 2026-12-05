@@ -567,7 +567,7 @@ function Assurance({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <li className="flex flex-col items-center gap-2 text-center">
       <span className="text-acid-type">{icon}</span>
-      <span className="font-ui text-[11px] font-semibold uppercase leading-[1.3] tracking-[0.08em] text-mute">
+      <span className="font-ui text-[12px] font-semibold uppercase leading-[1.3] tracking-[0.08em] text-mute md:text-[11px]">
         {label}
       </span>
     </li>
@@ -618,7 +618,7 @@ function Breadcrumb({ title }: { title: string }) {
   const c = useWords("common");
   return (
     <nav aria-label={c.breadcrumb}>
-      <ol className="flex flex-wrap items-center gap-2 font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
+      <ol className="flex flex-wrap items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.16em] text-mute md:text-[10px]">
         <li>
           <Link to="/" className="tap transition-colors duration-300 hover:text-text">
             {c.breadcrumbHome}

@@ -95,6 +95,11 @@ export type Collection = {
   /** for group "page", which chapter it belongs to */
   page?: PageKey;
   icon?: string;
+  /**
+   * A live preview drawn above the form from the unsaved draft. "reel" is
+   * the house reel playing with the words being typed (admin/ReelPreview).
+   */
+  preview?: "reel";
 } & (
   | { shape: "object"; fields: Field[] }
   | {
