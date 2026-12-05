@@ -81,11 +81,10 @@ export function ProductCard({
       onOpen(product);
       return;
     }
-    requireAuth(fill(w.signInToAdd, { title: product.title }), () => {
-      cart.add(product.id, null, 1);
-      setAdded(true);
-      window.setTimeout(() => setAdded(false), 1600);
-    });
+    /* No sign-in to add (see lib/cart) — checkout asks for one. */
+    cart.add(product.id, null, 1);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1600);
   };
 
   const addLabel = needsSize

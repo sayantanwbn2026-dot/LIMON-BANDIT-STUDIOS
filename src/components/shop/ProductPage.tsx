@@ -150,17 +150,17 @@ export function ProductPage({ product }: { product: Product }) {
 
   const gated = (reason: string, action: () => void) => requireAuth(reason, action);
 
+  /* No sign-in to add: anyone can fill a basket (see lib/cart). Signing in
+   * is asked for at checkout, where an order needs an account. */
   const addToCart = () => {
     if (gone || askForSize()) return;
-    gated(w.signInToBasket, () => {
-      cart.add(product.id, needsSize ? size : null, qty);
-      setAdded(true);
-      toast.ok(fill(w.addedToast, { title: product.title }), {
-        label: w.addedToastAction,
-        onClick: () => cart.setOpen(true),
-      });
-      window.setTimeout(() => setAdded(false), 4000);
+    cart.add(product.id, needsSize ? size : null, qty);
+    setAdded(true);
+    toast.ok(fill(w.addedToast, { title: product.title }), {
+      label: w.addedToastAction,
+      onClick: () => cart.setOpen(true),
     });
+    window.setTimeout(() => setAdded(false), 4000);
   };
 
   return (

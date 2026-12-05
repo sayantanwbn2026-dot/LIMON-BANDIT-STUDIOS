@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -16,9 +17,15 @@ import { useAuth } from "./auth";
  *
  * Kept in `localStorage` under the signed-in user's id, which is what makes
  * two accounts on one laptop not share a basket — and what makes signing out
- * leave yours intact for when you come back. Nothing is added to a cart
- * without a session (the gate in `useAuth` enforces that at the button), so
- * there is no anonymous basket to merge on login.
+ * leave yours intact for when you come back.
+ *
+ * ANYONE CAN FILL ONE. A visitor who is not signed in gets a guest basket
+ * (`lb-cart:guest`), and signing in folds it into their own. It used to take
+ * a session to add anything at all — "Sign in to start a basket", then an
+ * emailed link — which put an inbox between a stranger and the first thing
+ * they liked. Signing in is asked for where it is actually needed: placing
+ * the order (checkout), and saving to a wishlist, which lives in the
+ * database.
  *
  * A line is identified by product **and size**: a medium and a large of the
  * same tee are two lines, not a quantity of two, because they are two
@@ -69,6 +76,18 @@ type CartState = {
 const Ctx = createContext<CartState | null>(null);
 
 const KEY = (userId: string) => `lb-cart:${userId}`;
+const GUEST = "lb-cart:guest";
+
+/** Two baskets as one: the same product and size add their quantities. */
+export function mergeLines(a: CartLine[], b: CartLine[]): CartLine[] {
+  const out = a.map((l) => ({ ...l }));
+  for (const l of b) {
+    const at = out.findIndex((m) => sameLine(m, l.productId, l.size));
+    if (at === -1) out.push({ ...l });
+    else out[at] = { ...out[at], qty: out[at].qty + l.qty };
+  }
+  return out;
+}
 const OFFER_KEY = "lb-offer";
 const REGION_KEY = "lb-region";
 
@@ -116,13 +135,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
    * depending on the object re-read the basket from storage on all of them.
    * The id only changes when the account does. */
   const userId = user?.id;
+  /* Whose basket `lines` currently is. Saving waits until this matches,
+   * so the commit in which the account changes cannot write one person's
+   * lines under the other's key. */
+  const owner = useRef<string | null>(null);
 
   useEffect(() => {
     if (!userId) {
-      setLines([]);
+      setLines(readJson<CartLine[]>(GUEST, []));
+      owner.current = GUEST;
       return;
     }
-    setLines(readJson<CartLine[]>(KEY(userId), []));
+    /* Signing in: what was picked as a guest joins the account's basket,
+     * and the guest basket is emptied so the next visitor starts clean. */
+    const mine = readJson<CartLine[]>(KEY(userId), []);
+    const guest = readJson<CartLine[]>(GUEST, []);
+    if (guest.length) writeJson(GUEST, []);
+    setLines(guest.length ? mergeLines(mine, guest) : mine);
+    owner.current = KEY(userId);
   }, [userId]);
 
   useEffect(() => {
@@ -132,8 +162,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!userId) return;
-    writeJson(KEY(userId), lines);
+    const key = userId ? KEY(userId) : GUEST;
+    if (owner.current !== key) return;
+    writeJson(key, lines);
   }, [lines, userId]);
 
   const setRegion = useCallback((r: Region) => {

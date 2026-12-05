@@ -281,7 +281,10 @@ const label = {
   dialRoomANote: "The live room — wood, six players, a real tail.",
   dialLockout: "The Lockout",
   dialLockoutNote: "The whole house with the doors open.",
-  filmPlay: "Play {title} by {artist}",
+  /* "Watch", not "Play": the roster list beside it plays the same title as
+   * a track (rosterPlay), and two controls with one name are one control to
+   * a screen reader. */
+  filmPlay: "Watch the film of {title} by {artist}",
   filmWatch4k: "Watch in 4K",
   filmWatch: "Watch the film",
   rosterPlay: "Play {title} by {artist}",

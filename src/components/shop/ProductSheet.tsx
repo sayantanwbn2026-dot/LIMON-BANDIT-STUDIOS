@@ -108,24 +108,23 @@ export function ProductSheet({
     return true;
   };
 
+  /* No sign-in to add — anyone can fill a basket (see lib/cart); checkout
+   * is where an account is asked for. */
   const add = () => {
     if (askForSize()) return;
-    gated(fill(w.signInToAdd, { title: product.title }), () => {
-      cart.add(product.id, needsSize ? size : null, qty);
-      if (!user) return;
-      /* Back to one. The size is worth remembering if they reopen the same
-       * product; the quantity is not — coming back to a sheet still reading
-       * "2" is how someone ends up with four of something they wanted two
-       * of. The cart is where quantity is adjusted after the fact. */
-      setQty(1);
-      setAdded(true);
-      /* Close on a beat rather than instantly — vanishing the sheet the
-       * moment you press Add reads as a mis-tap, and the tick is the receipt. */
-      window.setTimeout(() => {
-        setAdded(false);
-        onClose();
-      }, 700);
-    });
+    cart.add(product.id, needsSize ? size : null, qty);
+    /* Back to one. The size is worth remembering if they reopen the same
+     * product; the quantity is not — coming back to a sheet still reading
+     * "2" is how someone ends up with four of something they wanted two
+     * of. The cart is where quantity is adjusted after the fact. */
+    setQty(1);
+    setAdded(true);
+    /* Close on a beat rather than instantly — vanishing the sheet the
+     * moment you press Add reads as a mis-tap, and the tick is the receipt. */
+    window.setTimeout(() => {
+      setAdded(false);
+      onClose();
+    }, 700);
   };
 
   return (

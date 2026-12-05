@@ -19,17 +19,34 @@ import type { ChapterKey } from "@/data/routes";
  */
 export function HeroMascot({ chapter }: { chapter: ChapterKey }) {
   const { src, alt } = useHeroMascot(chapter);
+  /* The shadow is a gradient behind him, not `filter: drop-shadow()`.
+   * The filter (80px of blur on a ~600px image, plus a saturate) was
+   * recomputed on every frame he moved — he leaves each hero at his own
+   * speed as you scroll — and it was the whole of the chapter pages' scroll
+   * lag: measured on the shop at 1440x900, 4.5% slow frames with it, 0.4%
+   * without. Promoting the image to its own layer made it worse (8.1%).
+   * A radial gradient is painted once and moves with him for free; on the
+   * near-black ground the soft dark halo reads the same. */
   return (
-    <CmsImage
-      src={src}
-      alt={alt}
-      sizes="(max-width: 767px) 90vw, (max-width: 1023px) 360px, 660px"
-      priority
-      width={1024}
-      height={1169}
-      className="block h-full w-full object-contain"
-      style={{ filter: "saturate(0.92) drop-shadow(0 40px 80px var(--limon-shadow))" }}
-    />
+    <span className="relative block h-full w-full">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 46% 42% at 50% 60%, var(--limon-shadow) 0%, transparent 72%)",
+        }}
+      />
+      <CmsImage
+        src={src}
+        alt={alt}
+        sizes="(max-width: 767px) 90vw, (max-width: 1023px) 360px, 660px"
+        priority
+        width={1024}
+        height={1169}
+        className="relative block h-full w-full object-contain"
+      />
+    </span>
   );
 }
 
