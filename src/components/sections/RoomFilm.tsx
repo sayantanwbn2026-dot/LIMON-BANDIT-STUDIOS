@@ -25,13 +25,24 @@ type Player = { play: () => Promise<boolean>; pause: () => void; paused: () => b
  * itself when it arrives and stops the moment it leaves, so nothing is
  * decoding video off-screen.
  *
+ * HOW IT FITS THE SCREEN
+ * Open, the frame IS the film: exactly 16:9, as large as the viewport
+ * allows — the full width on a 16:9 screen, the full height on anything
+ * wider (a laptop with its browser bars is usually ~16:7.5), the full
+ * width again on anything squarer — and centred, with the page's own grid
+ * around it. Nothing is cropped (the reel sets its chapter names right at
+ * its edges) and there is no band of empty black inside the frame, which
+ * is what the old full-viewport stage showed on every screen that was not
+ * exactly 16:9, with the controls floating in it.
+ *
  * HOW THE OPENING IS DONE
- * `clip-path: inset()` on a stage that is already full-viewport, rather
- * than animating width and height. Two reasons: clip-path composites and
- * never triggers layout, and — the one that actually decides it — a
- * <video> whose box is being resized re-fits `object-fit` every frame, so
- * the picture inside visibly breathes as the frame grows. Clipping leaves
- * the picture untouched and simply shows more of it.
+ * `scale`, on the GPU. It used to animate `clip-path: inset()`, which keeps
+ * the picture still but makes the browser repaint the whole clipped area —
+ * a playing 1080p60 video — on every frame of the scroll; measured, the
+ * film dropped one frame in five while you scrolled past it. A transform
+ * is composited: the video layer is just drawn at a new size. It does not
+ * re-fit object-fit the way resizing the box would, so the picture does
+ * not breathe.
  *
  * WHY IT IS NOT WRAPPED IN ScrollDepth
  * The stage is `position: sticky`, and a transformed ancestor re-bases
@@ -48,6 +59,12 @@ type Player = { play: () => Promise<boolean>; pause: () => void; paused: () => b
  * An editor who sets a video still gets theirs, with their own still.
  */
 const HOUSE_REEL = "/video/limon-bandit-house.mp4";
+/* The phone cut: 1280x720 at 30fps, 2.6 MB against 5.6 — half the pixels
+ * and half the frames to decode on the device least able to spare them,
+ * at a size a phone's 390px-wide player cannot tell from 1080p. Chosen by
+ * <source media>, which every current browser honours; an old one ignores
+ * the media query and simply plays this, which still works. */
+const HOUSE_REEL_PHONE = "/video/limon-bandit-house-720.mp4";
 const HOUSE_REEL_POSTER = "/video/limon-bandit-house.jpg";
 
 /* A still can be a manifest key (built-in art, served at its largest AVIF)
@@ -58,10 +75,10 @@ function posterUrl(value: string): string {
   return value || (images["room-a"].avif.at(-1)?.url ?? images["room-a"].fallback);
 }
 
-/* The window it opens from. Percentages of the viewport, so the shape holds
- * from a phone to a 27in display. */
-const CLOSED = "inset(21% 19% 21% 19%)";
-const OPEN = "inset(0% 0% 0% 0%)";
+/* The window it opens from: the film at 62% of its open size. The same
+ * number is the stage's server-rendered md:scale, so nothing jumps when
+ * the script arrives. */
+const CLOSED_SCALE = 0.62;
 
 export function RoomFilm() {
   const copy = useSection("home", "film");
@@ -210,14 +227,14 @@ export function RoomFilm() {
       mm.add({ wide: "(min-width: 768px)", calm: "(prefers-reduced-motion: reduce)" }, (c) => {
         const { wide, calm } = c.conditions as { wide: boolean; calm: boolean };
         if (!wide || calm) {
-          gsap.set(frame, { clipPath: OPEN });
+          gsap.set(frame, { scale: 1 });
           return;
         }
         gsap.fromTo(
           frame,
-          { clipPath: CLOSED },
+          { scale: CLOSED_SCALE, transformOrigin: "50% 50%", force3D: true },
           {
-            clipPath: OPEN,
+            scale: 1,
             ease: "none",
             scrollTrigger: {
               trigger: el,
@@ -231,6 +248,20 @@ export function RoomFilm() {
             },
           },
         );
+      });
+
+      /* No film grain over the film. The grain (lb/Noise) is a fixed,
+       * full-screen layer with a blend mode, and a blended layer over a
+       * playing video makes the browser re-blend every video frame while
+       * the page scrolls: measured at 1440x900, it cost 35 of ~220 frames
+       * of the film and every slow frame of the scroll; with the grain away
+       * it was 3 and none. The reel has its own surface anyway. The class
+       * is on <html> so the rule lives with the grain's own CSS. */
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => document.documentElement.classList.toggle("lb-film-on", self.isActive),
       });
 
       /* Play only while it is on screen. A muted, looping video left
@@ -257,6 +288,7 @@ export function RoomFilm() {
     }, el);
 
     return () => {
+      document.documentElement.classList.remove("lb-film-on");
       mm.revert();
       ctx.revert();
     };
@@ -343,16 +375,18 @@ export function RoomFilm() {
          * framed, so the frame might as well be the film's own shape. */
         className="relative w-full md:h-[200vh]"
       >
-        <div className="relative aspect-video w-full overflow-hidden md:sticky md:top-0 md:aspect-auto md:h-[100svh]">
+        <div className="relative aspect-video w-full overflow-hidden md:sticky md:top-0 md:flex md:aspect-auto md:h-[100svh] md:items-center md:justify-center">
           <GridRules tone="dark" />
 
-          {/* Closed (the window) only from md up, and only until the scrub
-           * runs; a phone's first paint is already open, so there is no
-           * jump when the script arrives. The ground is the stage's colour
-           * so the letterbox stays invisible in full screen. */}
+          {/* The film's own 16:9 box: the whole player on a phone; from md
+           * up the largest 16:9 that fits the viewport, centred by the
+           * flex parent. Scaled (the window) only from md up and only until
+           * the scrub runs, so a phone's first paint is already open. The
+           * ground is the stage's colour so a film of another shape
+           * letterboxes invisibly, here and in full screen. */}
           <div
             ref={stage}
-            className="absolute inset-0 bg-surface-deep [clip-path:inset(0%)] md:[clip-path:inset(21%_19%_21%_19%)]"
+            className="absolute inset-0 bg-surface-deep will-change-transform md:relative md:inset-auto md:aspect-video md:w-[min(100%,calc(100svh*16/9))] md:scale-[0.62]"
           >
             {live ? (
               <>
@@ -389,6 +423,9 @@ export function RoomFilm() {
                 /* No `controls`: the page supplies its own, so the film keeps
                  * the house's chrome instead of the browser's. */
               >
+                {isHouse ? (
+                  <source src={HOUSE_REEL_PHONE} type="video/mp4" media="(max-width: 767px)" />
+                ) : null}
                 {src ? <source src={src} type="video/mp4" /> : null}
               </video>
             )}

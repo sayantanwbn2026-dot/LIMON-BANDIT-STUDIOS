@@ -1892,16 +1892,31 @@ function Detail({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[9000] flex items-end justify-center overflow-y-auto md:items-center"
+      /* A column that scrolls, with the panel pushed down by `mt-auto`
+       * (centred by `my-auto` from md) rather than `items-end`. The panel
+       * is taller than a phone: the shirt, the name, the price, the chips
+       * and the buttons came to ~780px on a 664px iPhone 12, and with
+       * `items-end` the overflow went off the TOP of the screen, where a
+       * scroll container cannot reach — the shirt cut in half and the Close
+       * button 100px above the glass. An auto margin collapses to nothing
+       * when there is no room, so a tall panel starts at the top and
+       * scrolls like a page. Above the site's bar (9990), which otherwise
+       * drew over the panel's top. data-lenis-prevent: this scrolls itself,
+       * not the page behind it. */
+      className="fixed inset-0 z-[9993] flex flex-col items-center overflow-y-auto overscroll-contain"
+      data-lenis-prevent
       onKeyDown={onKeyDown}
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-surface-deep/92 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}
+        className={`fixed inset-0 bg-surface-deep/92 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-[1100px] border-t border-line bg-surface px-[var(--page-margin)] pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-6 md:border md:px-10 md:py-10">
+      {/* overflow-hidden: the rod the piece hangs from runs off the top of
+       * the panel, not off the top of the screen — the piece stays inside
+       * its frame. */}
+      <div className="relative mt-auto w-full max-w-[1100px] shrink-0 overflow-hidden border-t border-line bg-surface px-[var(--page-margin)] pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-6 md:my-auto md:border md:px-10 md:py-10">
         <div className="flex items-start justify-between gap-4">
           <span className="tnum font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
@@ -1917,11 +1932,17 @@ function Detail({
           </button>
         </div>
 
-        <div className="mt-4 grid items-center gap-8 md:mt-2 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-12">
+        <div className="mt-2 grid items-center gap-4 md:mt-2 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-12">
           {/* The piece, still on its hanger, hanging from a rod that runs off
               the top of the view — it has been lifted off the rail, not
               taken out of the world. */}
-          <div className="relative mx-auto aspect-[200/310] h-[min(46vh,420px)] w-auto md:h-[min(62vh,560px)]">
+          {/* On a phone: the room the screen has left once the details below
+           * (about 455px of name, price, chips, sides and button) are placed,
+           * capped at 38svh (it was 46vh, which overran every phone) and never
+           * under 200px. An ordinary phone shows the whole panel without
+           * scrolling; only a very short one (an SE) scrolls to the button.
+           * svh, so the URL bar cannot resize it mid-look. */}
+          <div className="relative mx-auto aspect-[200/310] h-[clamp(200px,calc(100svh-455px),min(38svh,420px))] w-auto md:h-[min(62vh,560px)]">
             <div
               aria-hidden="true"
               className="absolute left-1/2 w-px -translate-x-1/2 bg-line-strong"

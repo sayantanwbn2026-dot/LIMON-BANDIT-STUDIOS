@@ -52,7 +52,7 @@ export const homeSections: SectionCopy[] = [
     id: "tees",
     eyebrow: "On the rail",
     heading: "The shirts, hanging",
-    standfirst: "Run your pointer along the rail. Press a shirt to lift it off and turn it over.",
+    standfirst: "Brush along the rail. Press a shirt to lift it off and turn it over.",
   },
   {
     id: "film",

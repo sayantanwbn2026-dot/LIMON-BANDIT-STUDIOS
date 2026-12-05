@@ -39,12 +39,17 @@ export function WordReveal({
     if (!gsap || prefersReducedMotion()) return;
 
     const words = el.querySelectorAll<HTMLElement>("[data-word]");
+    /* No blur on a touch screen. A filter animated on every word — thirty
+     * of them in the About page's quote — is a full repaint of each word
+     * on each frame, the most expensive thing a phone's GPU can be asked
+     * to do with type; the rise and the fade carry the reveal on their own. */
+    const blur = !window.matchMedia("(pointer: coarse)").matches;
     const ctx = gsap.context(() => {
-      gsap.set(words, { yPercent: 110, opacity: 0, filter: "blur(8px)" });
+      gsap.set(words, { yPercent: 110, opacity: 0, ...(blur ? { filter: "blur(8px)" } : {}) });
       gsap.to(words, {
         yPercent: 0,
         opacity: 1,
-        filter: "blur(0px)",
+        ...(blur ? { filter: "blur(0px)" } : {}),
         stagger: 0.035,
         duration: 0.85,
         delay,

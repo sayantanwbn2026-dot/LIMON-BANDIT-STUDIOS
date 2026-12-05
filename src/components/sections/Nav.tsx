@@ -56,8 +56,9 @@ export function Nav() {
    * Over a hero it floats — that is the design, and the hero is built to be
    * read through it. A page with no hero starts its content immediately
    * under the bar, and floating there means the logotype sits on top of
-   * whatever the page opens with (on a product page, the price). So: 600px
-   * where there is a hero, almost immediately where there is not.
+   * whatever the page opens with (on a product page, the price). So: until
+   * the hero starts passing under it (measured below) where there is a
+   * hero, almost immediately where there is not.
    *
    * Read from the DOM after each navigation rather than from a list of
    * routes, because the question is "does this page open with a hero", and
@@ -65,8 +66,34 @@ export function Nav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const threshold = useRef(600);
   useEffect(() => {
-    threshold.current = document.querySelector("[data-hero]") ? 600 : 24;
-    setScrolled(window.scrollY > threshold.current);
+    /* Not a fixed 600px. Floating is right only while nothing of the hero
+     * is under the bar, and a fixed number got that wrong at both ends: on a
+     * phone the whole hero is about 600px tall, so for the first screen of
+     * scrolling the logotype and buttons slid across "L I M O N", the
+     * wordmark and Limon — text on text — and on a desktop Limon, who rises
+     * faster than the page, passed under the bar from about 170px on.
+     *
+     * So it is measured: where the first piece of the hero sits at rest,
+     * and half of the gap between that and the bar, because Limon leaves
+     * upward at up to ~1.3x the scroll. Roughly 35px on a phone, 95 on a
+     * desktop. Re-measured on resize. */
+    const measure = () => {
+      const hero = document.querySelector("[data-hero]");
+      if (!hero) {
+        threshold.current = 24;
+      } else {
+        const bar = navRef.current?.offsetHeight ?? 64;
+        const tops = [...hero.querySelectorAll("h1, [data-limon], p, a")]
+          .map((e) => e.getBoundingClientRect().top + window.scrollY)
+          .filter((t) => t > bar);
+        const first = tops.length ? Math.min(...tops) : bar + 48;
+        threshold.current = Math.max(24, Math.round((first - bar) * 0.5));
+      }
+      setScrolled(window.scrollY > threshold.current);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, [pathname]);
   const navPole = useNavPole();
 

@@ -16,9 +16,16 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* 1 — grain overlay */
-  --noise-opacity: 0.045;
-  --noise-blend: overlay;
+  /* 1 — grain overlay
+   * Plain alpha, not `overlay`. A blended full-screen layer makes the
+   * browser re-blend everything under it on every frame of a scroll:
+   * measured at 1440x900 it was the difference between 6.4% and 0.6% slow
+   * frames on the home page, and it cost the home film one frame in five.
+   * 0.02 of plain grain was matched to 0.045 of overlay by pixel
+   * difference (0.43/255 mean — closer than removing it, 0.72), so the
+   * texture reads the same and costs nothing extra. */
+  --noise-opacity: 0.02;
+  --noise-blend: normal;
 
   /* 2 — hero vignette (lit centre falling off to the deep surface) */
   --hero-vignette: #0d0d0d;
@@ -112,6 +119,14 @@
 .lb-noise {
   opacity: var(--noise-opacity);
   mix-blend-mode: var(--noise-blend);
+}
+
+/* Stepped aside while the home film is on screen (RoomFilm sets the class):
+ * a blended full-screen layer over a playing video costs the video its
+ * frames while the page scrolls. display:none, not opacity 0, so there is
+ * no layer left to composite at all. */
+html.lb-film-on .lb-noise {
+  display: none;
 }
 
 /* ---- theme crossfade -------------------------------------------------
