@@ -72,6 +72,9 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/shop", changefreq: "weekly", priority: "0.7" },
           { path: "/crew", changefreq: "monthly", priority: "0.7" },
           { path: "/journal", changefreq: "weekly", priority: "0.6" },
+          /* The About page — who runs the house — was missing: a page no
+           * sitemap names is one a crawler only finds through links. */
+          { path: "/about", changefreq: "monthly", priority: "0.6" },
           { path: "/contact", changefreq: "yearly", priority: "0.5" },
         ];
 

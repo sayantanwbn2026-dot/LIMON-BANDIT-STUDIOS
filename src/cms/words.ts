@@ -194,6 +194,13 @@ const home = {
   faqLinkCrew: "Hiring the crew",
   roomsSeeAvailability: "See availability",
   roomsBook: "Book this room",
+  /* The call-to-action rows (lb/CtaRow) the home sections end on. */
+  roomsCtaPrimary: "Book a room",
+  roomsCtaSecondary: "See all four rooms",
+  teesCtaPrimary: "Shop the drop",
+  teesCtaSecondary: "Full catalogue",
+  dropsCtaPrimary: "Shop the catalogue",
+  dropsCtaSecondary: "Hear the label",
   ratesToggleLabel: "Rate type",
   ratesHourly: "Hourly",
   ratesPackage: "Package",
@@ -317,11 +324,21 @@ const journal = {
   indexRead: "Read the entry",
   articleBreadcrumbJournal: "Journal",
   articleMore: "More entries",
+  /* the closing band (lb/CtaBand) */
+  ctaEyebrow: "From the page to the room",
+  ctaHeading: "Make the record you have been reading about.",
+  ctaPrimary: "Book the room",
+  ctaSecondary: "Hear the label",
 };
 
 const about = {
   heroPeople: "People in the building",
   founderFallbackHeading: "Who's behind it",
+  /* the closing band (lb/CtaBand) */
+  ctaEyebrow: "Come and see it",
+  ctaHeading: "The room is open late. Bring the songs.",
+  ctaPrimary: "Book the room",
+  ctaSecondary: "Meet the crew",
 };
 
 const product = {

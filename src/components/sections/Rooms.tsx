@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Section } from "@/components/lb/Section";
 import { Eyebrow } from "@/components/lb/Section";
 import { GhostLink } from "@/components/lb/Buttons";
+import { CtaRow } from "@/components/lb/CtaRow";
 import { ensureGsap, prefersReducedMotion } from "@/lib/motion";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useRooms, useSection, useWords } from "@/cms/hooks";
@@ -198,6 +199,12 @@ export function Rooms() {
               ))}
             </div>
             <RailMeter />
+            {/* The section's way out: book (acid), or see the whole floor. */}
+            <CtaRow
+              className="mt-10"
+              primary={{ label: w.roomsCtaPrimary, to: "/contact?intent=booking" }}
+              secondary={{ label: w.roomsCtaSecondary, to: "/rooms" }}
+            />
           </div>
         </div>
       </div>

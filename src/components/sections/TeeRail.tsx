@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Eyebrow, MarginNotes } from "@/components/lb/Section";
 import { BoundaryRule, GridRules } from "@/components/lb/GridRules";
 import { GhostLink } from "@/components/lb/Buttons";
+import { CtaRow } from "@/components/lb/CtaRow";
 import { GarmentRail, type RailGarment } from "@/components/shop/GarmentRail";
 import { resolveImage } from "@/cms/media";
 import { images } from "@/generated/images";
@@ -195,7 +196,17 @@ export function TeeRail({
           <p className="hidden max-w-[38ch] font-ui text-[13px] leading-[1.6] text-mute md:block">
             {copy.standfirst}
           </p>
-          <GhostLink label={w.dropsCatalogue} to="/shop" className="text-mute" />
+          {/* On the front page (autoplay) the rail is a door into the shop,
+              so it gets the house button; on the shop page it already IS the
+              shop, and a link to the page you are on stays a quiet one. */}
+          {autoplay ? (
+            <CtaRow
+              className="w-full sm:w-auto"
+              primary={{ label: w.teesCtaPrimary, to: "/shop" }}
+            />
+          ) : (
+            <GhostLink label={w.dropsCatalogue} to="/shop" className="text-mute" />
+          )}
         </div>
 
         {/* The rail runs the full measure of the page rather than the text

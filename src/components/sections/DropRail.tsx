@@ -3,6 +3,7 @@ import { Eyebrow } from "@/components/lb/Section";
 import { GridRules, BoundaryRule } from "@/components/lb/GridRules";
 import { MarginNotes } from "@/components/lb/Section";
 import { GhostLink } from "@/components/lb/Buttons";
+import { CtaRow } from "@/components/lb/CtaRow";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useDrops, useSection, useWords } from "@/cms/hooks";
 
@@ -159,6 +160,15 @@ export function DropRail() {
           <span className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] tnum text-mute">
             {String(drops.length).padStart(2, "0")} releases
           </span>
+        </div>
+
+        {/* The rail ends on something to do: buy the record (acid), or go
+            and hear the rest of the label. */}
+        <div className="shell mt-10">
+          <CtaRow
+            primary={{ label: w.dropsCtaPrimary, to: "/shop" }}
+            secondary={{ label: w.dropsCtaSecondary, to: "/label" }}
+          />
         </div>
       </div>
     </section>

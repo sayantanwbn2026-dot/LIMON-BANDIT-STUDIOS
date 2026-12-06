@@ -367,13 +367,14 @@ export function RoomFilm() {
       <div
         ref={root}
         aria-label={w.filmLabel}
-        /* Two viewports on a desktop: one to open in, one to watch through.
+        /* 1.7 viewports on a desktop: one to open in, and most of one to watch
+         * through (it was two; the hold read as a stall).
          * On a phone it is only as tall as the film — a full-width 16:9
          * player in the page, no pin and no hold. It used to be 140svh of
          * scroll with a 211px strip of film in the middle of a black
          * screen; the reel letterboxes on a portrait phone however it is
          * framed, so the frame might as well be the film's own shape. */
-        className="relative w-full md:h-[200vh]"
+        className="relative w-full md:h-[170vh]"
       >
         <div className="relative aspect-video w-full overflow-hidden md:sticky md:top-0 md:flex md:aspect-auto md:h-[100svh] md:items-center md:justify-center">
           <GridRules tone="dark" />

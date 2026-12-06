@@ -66,6 +66,60 @@ function absoluteImage(value: string, origin: string): string {
   return new URL(path, origin).href;
 }
 
+/* The chapters a breadcrumb may name. Only real pages: `/legal` has no page
+ * of its own, so a crumb pointing at it would send a crawler to a 404. */
+const CRUMBS: Record<string, string> = {
+  rooms: "Rooms",
+  label: "Label",
+  shop: "Shop",
+  crew: "Crew",
+  journal: "Journal",
+  about: "About",
+  contact: "Contact",
+};
+
+/**
+ * Home › Shop › Bandit Tee — the trail Google shows in place of a bare URL.
+ * Derived from the path, so every page below the front one gets it without
+ * a route having to remember to: the chapter names come from CRUMBS and the
+ * page itself is named by its title less the site-name suffix.
+ */
+/* "Bandit Tee — Run 04 — Limon Bandit, Kolkata" → "Bandit Tee — Run 04":
+ * only the trailing site-name parts go, so a name with its own dash keeps it. */
+function pageName(title: string): string {
+  const parts = title.split(/ — | \| /);
+  while (parts.length > 1 && /limon bandit/i.test(parts[parts.length - 1])) parts.pop();
+  return parts.join(" — ").trim();
+}
+
+export function breadcrumbJsonLd(path: string, title: string, origin: string) {
+  const segs = path.split("?")[0].split("/").filter(Boolean);
+  if (!segs.length) return undefined;
+  const items: { name: string; item: string }[] = [
+    { name: "Home", item: new URL("/", origin).href },
+  ];
+  segs.forEach((seg, i) => {
+    const last = i === segs.length - 1;
+    const href = new URL(`/${segs.slice(0, i + 1).join("/")}`, origin).href;
+    if (!last) {
+      if (CRUMBS[seg]) items.push({ name: CRUMBS[seg], item: href });
+      return;
+    }
+    const name = i === 0 && CRUMBS[seg] ? CRUMBS[seg] : pageName(title);
+    items.push({ name: name || seg, item: href });
+  });
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
 /** The production origin, for anything that needs absolute links. */
 export function siteOrigin(): string {
   return liveSite().url;
@@ -97,6 +151,12 @@ export function pageHead({
    * unparseable is ignored rather than emitted. */
   const canonicalUrl = canonical && /^https?:\/\//.test(canonical.trim()) ? canonical.trim() : url;
   const img = absoluteImage(image ?? live.ogImage, live.url);
+  const crumbs = noindex ? undefined : breadcrumbJsonLd(path, title, live.url);
+  const blocks = [
+    ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),
+    ...(crumbs ? [crumbs] : []),
+  ];
+  jsonLd = blocks.length ? blocks : undefined;
   return {
     meta: [
       { title },

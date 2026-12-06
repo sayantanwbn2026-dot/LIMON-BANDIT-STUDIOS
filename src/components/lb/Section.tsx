@@ -123,8 +123,12 @@ export function Eyebrow({
 }) {
   /* Type on the opposite pole must follow that pole (it inverts with the
    * theme); type on acid must not (acid is fixed in both themes). */
+  /* Acid on the dark pole (acid-type, the text-safe acid): every section
+   * header now carries the house colour, not just its dot — the owner asked
+   * for more accent, and the eyebrow is where it organises rather than
+   * decorates. Light and acid grounds keep their own tints. */
   const tint =
-    tone === "dark" ? "text-mute" : tone === "light" ? "text-alt-text" : "text-accent-text";
+    tone === "dark" ? "text-acid-type" : tone === "light" ? "text-alt-text" : "text-accent-text";
   return (
     /* The notch — a surface-coloured patch meant to cut the eyebrow into the
      * section's boundary rule — is no longer painted. The eyebrow sits a

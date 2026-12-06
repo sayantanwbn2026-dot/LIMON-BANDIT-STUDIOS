@@ -86,7 +86,10 @@ export type HomeSectionKey =
  */
 export const HOME_SECTIONS: { key: HomeSectionKey; label: string; on: boolean; phone: boolean }[] =
   [
-    { key: "featured", label: "Featured — the three cards", on: true, phone: true },
+    /* Off: its three cards (Room A, the tee, Rusted Gold) were trailers for
+     * the three sections straight after them — the same things, twice, one
+     * screen apart. */
+    { key: "featured", label: "Featured — the three cards", on: false, phone: true },
     { key: "proof", label: "Studio facts and partners", on: false, phone: true },
     { key: "services", label: "What we run — the four operations", on: false, phone: true },
     { key: "bento", label: "What's inside — track, tee, room", on: false, phone: true },

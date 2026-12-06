@@ -25,10 +25,8 @@ export const Route = createFileRoute("/shop_/$id")({
   head: ({ loaderData }) =>
     loaderData
       ? pageHead({
-          title: `${loaderData.product.title} — ${loaderData.siteName}`,
-          description:
-            loaderData.product.blurb ||
-            `${loaderData.product.title} by ${loaderData.product.by}, from the ${loaderData.siteName} shop.`,
+          title: `${loaderData.product.title} — ${loaderData.siteName}, Kolkata`,
+          description: productDescription(loaderData.product, loaderData.siteName),
           path: `/shop/${loaderData.product.id}`,
           ogType: "product",
           image: loaderData.product.image,
@@ -37,6 +35,25 @@ export const Route = createFileRoute("/shop_/$id")({
       : {},
   component: OneProduct,
 });
+
+/**
+ * The search snippet for a product: what it is, what it costs, how it
+ * arrives — under 160 characters, cut at a word.
+ *
+ * The blurb alone was 50–69 characters ("Heavyweight cotton, screen printed
+ * in Kolkata."), a third of what a result shows, and with no price in it a
+ * search result had nothing to answer "how much" with.
+ */
+function productDescription(p: ProductDoc, siteName: string): string {
+  const price = `₹${p.price.toLocaleString("en-IN")}`;
+  const lead = (p.blurb || `${p.title} by ${p.by}.`).trim().replace(/([^.!?])$/, "$1.");
+  const how = p.digital ? `${price}, sent by email.` : `${price}, cash on delivery across India.`;
+  const full = `${lead} ${how} From the ${siteName} shop in Kolkata.`;
+  if (full.length <= 160) return full;
+  const short = `${lead} ${how}`;
+  if (short.length <= 160) return short;
+  return `${short.slice(0, 157).replace(/\s+\S*$/, "")}…`;
+}
 
 function OneProduct() {
   const { product } = Route.useLoaderData();
