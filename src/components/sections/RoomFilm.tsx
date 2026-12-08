@@ -104,7 +104,15 @@ export function RoomFilm() {
   const reelFrame = useRef<HTMLIFrameElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const livePlayer = useRef<Player | null>(null);
-  const [muted, setMuted] = useState(true);
+  /* SOUND ON BY DEFAULT. The film tries to play with its soundtrack; a
+   * browser only allows that once the visitor has interacted with the site
+   * (a click, a tap, a key — scrolling does not count), so if it is
+   * refused the film plays muted rather than not at all, and the sound
+   * comes on at the visitor's next click or key anywhere on the page.
+   * `autoMuted` marks "muted by the browser, not by the visitor": a
+   * visitor's own mute is never undone. */
+  const [muted, setMuted] = useState(false);
+  const autoMuted = useRef(false);
   const [playing, setPlaying] = useState(false);
   /* an iPhone cannot put an iframe full screen; only learnable after mount */
   const [canFullscreen, setCanFullscreen] = useState(true);
@@ -120,11 +128,24 @@ export function RoomFilm() {
     const v = video.current;
     if (!v || !v.currentSrc) return null;
     return {
-      play: () =>
-        v
-          .play()
-          .then(() => true)
-          .catch(() => false),
+      play: async () => {
+        try {
+          await v.play();
+          return true;
+        } catch {
+          if (v.muted) return false;
+          /* sound refused: play muted, unmute on the next interaction */
+          v.muted = true;
+          autoMuted.current = true;
+          setMuted(true);
+          try {
+            await v.play();
+            return true;
+          } catch {
+            return false;
+          }
+        }
+      },
       pause: () => v.pause(),
       paused: () => v.paused,
     };
@@ -175,7 +196,15 @@ export function RoomFilm() {
         if (a) {
           try {
             if (a.readyState >= 1) a.currentTime = offset;
-            await a.play();
+            try {
+              await a.play();
+            } catch {
+              /* sound refused: play muted, unmute on the next interaction */
+              a.muted = true;
+              autoMuted.current = true;
+              setMuted(true);
+              await a.play();
+            }
           } catch {
             /* the picture keeps its own time */
           }
@@ -205,6 +234,27 @@ export function RoomFilm() {
   useEffect(() => {
     if (audio.current) audio.current.muted = muted;
   }, [muted, live]);
+
+  /* The first click, tap or key anywhere on the page counts as the
+   * permission the browser was waiting for: if the film was muted for want
+   * of it, the sound comes on. Presses on the film's own controls are left
+   * to those controls, so pressing "mute" means mute. */
+  useEffect(() => {
+    const onActivate = (e: Event) => {
+      if (!autoMuted.current) return;
+      const t = e.target as Element | null;
+      if (t?.closest?.("[data-film-controls]")) return;
+      autoMuted.current = false;
+      const el = live ? audio.current : video.current;
+      if (el) el.muted = false;
+      setMuted(false);
+    };
+    const kinds = ["pointerdown", "keydown", "touchend"] as const;
+    for (const k of kinds) document.addEventListener(k, onActivate, true);
+    return () => {
+      for (const k of kinds) document.removeEventListener(k, onActivate, true);
+    };
+  }, [live]);
 
   useEffect(() => {
     const el = root.current;
@@ -443,6 +493,7 @@ export function RoomFilm() {
              * visible type on the picture. */}
             <div
               hidden={!src}
+              data-film-controls
               className="absolute inset-x-0 bottom-0 flex justify-end p-3 md:p-8 [:fullscreen_&]:p-[max(1.5rem,env(safe-area-inset-bottom))]"
             >
               <div className="flex shrink-0 items-center gap-2 md:gap-3">
@@ -456,7 +507,11 @@ export function RoomFilm() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMuted((m) => !m)}
+                  onClick={() => {
+                    /* the visitor's own choice — never undone automatically */
+                    autoMuted.current = false;
+                    setMuted((m) => !m);
+                  }}
                   aria-label={muted ? w.filmUnmute : w.filmMute}
                   aria-pressed={!muted}
                   className="flex h-11 w-11 items-center justify-center border border-line bg-surface-deep/70 md:h-12 md:w-12 text-text transition-colors duration-300 hover:border-acid-type"

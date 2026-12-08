@@ -127,10 +127,31 @@ export function Cursor() {
       setGrown(Boolean(play || grow));
     };
 
+    /* FULL SCREEN GETS THE SYSTEM CURSOR BACK. The page hides the native
+     * cursor (cursor: none on <html>) and draws this one in fixed layers —
+     * but a full-screen element is lifted into the browser's top layer,
+     * above those layers, while still inheriting `cursor: none`. In the
+     * home film or a label video at full screen there was no cursor at all.
+     * So while anything is full screen: native cursor on, drawn one off. */
+    const onFullscreen = () => {
+      const fs = Boolean(
+        document.fullscreenElement ||
+        (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement,
+      );
+      document.documentElement.style.cursor = fs ? "auto" : "none";
+      for (const el of [dotRef.current, ringRef.current]) {
+        if (el) el.style.visibility = fs ? "hidden" : "";
+      }
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", sample, { passive: true });
     document.addEventListener("pointerover", onOver, true);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    document.addEventListener("webkitfullscreenchange", onFullscreen);
     return () => {
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      document.removeEventListener("webkitfullscreenchange", onFullscreen);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(probe);
       window.removeEventListener("scroll", sample);

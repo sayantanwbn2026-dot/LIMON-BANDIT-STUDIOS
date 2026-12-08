@@ -124,6 +124,8 @@ export function PreloaderVideo({ doc }: { doc: PreloaderDoc }) {
       leave();
     };
     window.addEventListener("pointerdown", leave);
+    /* a scroll means "let me in" too — see the note in Preloader */
+    window.addEventListener("wheel", leave, { passive: true });
     window.addEventListener("keydown", onKey);
 
     return () => {
@@ -131,6 +133,7 @@ export function PreloaderVideo({ doc }: { doc: PreloaderDoc }) {
       window.clearTimeout(ceiling);
       window.clearTimeout(firstFrame);
       window.removeEventListener("pointerdown", leave);
+      window.removeEventListener("wheel", leave);
       window.removeEventListener("keydown", onKey);
       release();
       document.documentElement.classList.remove("is-loading");

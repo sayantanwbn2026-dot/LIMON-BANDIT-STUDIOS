@@ -240,9 +240,15 @@ function PreloaderMeter() {
     const detachSkip = () => {
       window.removeEventListener("pointerdown", skip);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", skip);
     };
     window.addEventListener("pointerdown", skip);
     window.addEventListener("keydown", onKey);
+    /* A scroll is the clearest "let me in" there is. It used to be swallowed:
+     * a visitor who landed and reached for the wheel got four seconds of a
+     * page that would not move, which reads as the site being stuck. Now
+     * the first wheel runs the same quick exit as a click. */
+    window.addEventListener("wheel", skip, { passive: true });
 
     return () => {
       tl.kill();
