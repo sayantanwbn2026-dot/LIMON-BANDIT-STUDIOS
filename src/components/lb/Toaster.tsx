@@ -5,9 +5,11 @@ import { useWords } from "@/cms/hooks";
 /**
  * The stack itself.
  *
- * Bottom-right on a desktop, bottom-centre on a phone — and lifted clear
- * of the shop's sticky buy bar, which owns the bottom edge of every
- * product page. A confirmation that covers the button you just pressed is
+ * Bottom-centre on a phone, bottom-right on a tablet — lifted clear of
+ * the shop's sticky buy bar, which owns the bottom edge of every product
+ * page below lg. From lg up it drops in under the bar, top right, beside
+ * the cart it points to: on a 768px-tall laptop the product page's own
+ * buy button sits at the bottom right, exactly where a bottom toast went. A confirmation that covers the button you just pressed is
  * worse than no confirmation.
  *
  * The two live regions are always mounted, even empty. A region inserted
@@ -35,7 +37,7 @@ export function Toaster() {
         /* aria-hidden because the live regions above already carry the
          * text — without this a screen reader reads every toast twice. */
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[9998] flex flex-col items-center gap-2 p-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:right-0 sm:items-end sm:pb-[calc(24px+env(safe-area-inset-bottom,0px))]"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[9998] flex flex-col items-center gap-2 p-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:right-0 sm:items-end lg:bottom-auto lg:top-[var(--nav-h)] lg:px-8 lg:pb-4"
       >
         {toasts.map((t) => {
           const tone = TONE[t.tone];

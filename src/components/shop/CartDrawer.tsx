@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useToast } from "@/lib/toast";
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, Undo2 } from "lucide-react";
 import { Modal } from "@/components/lb/Modal";
@@ -38,6 +39,13 @@ import { fill } from "@/cms/words";
  */
 export function CartDrawer() {
   const cart = useCart();
+  const { clear: clearToasts } = useToast();
+
+  /* Opening the cart answers every "added to your basket" note still on
+   * screen, and on a phone that note would otherwise sit over Checkout. */
+  useEffect(() => {
+    if (cart.open) clearToasts("ok");
+  }, [cart.open, clearToasts]);
   const w = useWords("basket");
   const shipping = useShipping();
 
@@ -179,7 +187,10 @@ export function CartDrawer() {
                       {line.size ? ` · ${line.size}` : ""}
                     </p>
 
-                    <div className="mt-3 flex items-center justify-between gap-3">
+                    {/* wraps on a 320px phone: the stepper and the price do
+                     * not both fit beside the picture, and the price ran off
+                     * the drawer's edge */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex items-center border border-line">
                         <StepButton
                           label={

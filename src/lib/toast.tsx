@@ -53,6 +53,9 @@ type ToastState = {
   error: (message: string, action?: Toast["action"]) => void;
   info: (message: string, action?: Toast["action"]) => void;
   dismiss: (id: number) => void;
+  /** Take every toast of one tone down at once — the cart opening makes
+   * "added to your basket" redundant, and it would sit over Checkout. */
+  clear: (tone: ToastTone) => void;
 };
 
 const Ctx = createContext<ToastState | null>(null);
@@ -76,6 +79,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.filter((x) => x.id !== id));
   }, []);
 
+  const clear = useCallback((tone: ToastTone) => {
+    setToasts((list) => {
+      for (const t of list) {
+        if (t.tone !== tone) continue;
+        const timer = timers.current.get(t.id);
+        if (timer) window.clearTimeout(timer);
+        timers.current.delete(t.id);
+      }
+      return list.filter((t) => t.tone !== tone);
+    });
+  }, []);
+
   const push = useCallback(
     (tone: ToastTone, message: string, action?: Toast["action"]) => {
       const id = ++seq.current;
@@ -95,8 +110,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       error: (m, a) => push("error", m, a),
       info: (m, a) => push("info", m, a),
       dismiss,
+      clear,
     }),
-    [toasts, push, dismiss],
+    [toasts, push, dismiss, clear],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -121,4 +137,5 @@ const NOOP: ToastState = {
   error: () => {},
   info: () => {},
   dismiss: () => {},
+  clear: () => {},
 };

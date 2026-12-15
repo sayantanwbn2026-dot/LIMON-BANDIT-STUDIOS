@@ -27,10 +27,10 @@ export function CtaBand({
 }) {
   return (
     <section className="relative w-full border-t border-line bg-surface-deep">
-      <div className="shell flex flex-col gap-8 py-[clamp(64px,10vh,112px)] md:flex-row md:items-end md:justify-between">
+      <div className="shell flex flex-col gap-8 py-[clamp(64px,10vh,112px)] lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <Eyebrow tone="dark">{eyebrow}</Eyebrow>
-          <h2 className="t-h2 mt-5 max-w-[18ch] text-text">{heading}</h2>
+          <h2 className="t-h2 mt-5 max-w-[20ch] text-text">{heading}</h2>
         </div>
         <CtaRow primary={primary} secondary={secondary} className="shrink-0" />
       </div>

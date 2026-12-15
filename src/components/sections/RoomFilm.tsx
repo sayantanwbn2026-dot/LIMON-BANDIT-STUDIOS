@@ -113,6 +113,7 @@ export function RoomFilm() {
    * visitor's own mute is never undone. */
   const [muted, setMuted] = useState(false);
   const autoMuted = useRef(false);
+  const openedOnce = useRef(false);
   const [playing, setPlaying] = useState(false);
   /* an iPhone cannot put an iframe full screen; only learnable after mount */
   const [canFullscreen, setCanFullscreen] = useState(true);
@@ -129,6 +130,19 @@ export function RoomFilm() {
     if (!v || !v.currentSrc) return null;
     return {
       play: async () => {
+        /* The house reel opens on its strongest frame. Its first second and
+         * a half is a black field with one acid dot — the hook, in a loop —
+         * so on a first play the window opened onto a black screen for most
+         * of a scroll. The first play starts at the frame the poster is
+         * taken from (the mascot print); every loop after that runs whole. */
+        if (isHouse && !openedOnce.current && v.currentTime < REEL_POSTER_SECONDS) {
+          openedOnce.current = true;
+          try {
+            v.currentTime = REEL_POSTER_SECONDS;
+          } catch {
+            /* before metadata: it starts at 0, which is still the reel */
+          }
+        }
         try {
           await v.play();
           return true;

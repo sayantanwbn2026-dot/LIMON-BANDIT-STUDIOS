@@ -148,7 +148,10 @@ export function LabelPlayer() {
                 className="w-full"
               />
 
-              <div className="mt-6 flex items-center gap-4">
+              {/* wraps: on a 320px phone the three buttons and the timecode
+               * did not fit one row and the time was cut at the edge
+               * ("00:02 / 00:0"); now it drops to a line of its own */}
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
                 <button
                   type="button"
                   onClick={prev}
