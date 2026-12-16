@@ -60,7 +60,7 @@ const site: Collection = {
       name: "url",
       label: "Live website address",
       required: true,
-      placeholder: "https://limonbandit.com",
+      placeholder: "https://limonbandit.store",
       help: "The production domain. Used to build canonical links — get this wrong and search engines index the wrong URL.",
     },
     image(
@@ -211,7 +211,7 @@ const seo: Collection = {
       kind: "url",
       name: "canonical",
       label: "Canonical address",
-      placeholder: "https://limonbandit.com/rooms",
+      placeholder: "https://limonbandit.store/rooms",
       help: "Only when the same content also lives at another address and that one should win. Empty is correct for every page here — the site builds its own canonical link.",
     },
     {

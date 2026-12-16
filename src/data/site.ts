@@ -40,12 +40,9 @@ export const site = {
   instagram: "@limonbandit",
   rating: "4.9/5 ACROSS 230+ SESSIONS",
   /* The production origin, for canonical links, og:url, share images, the
-   * sitemap and robots.txt. The live Vercel address until a domain of the
-   * house's own is connected: limonbandit.com, the stand-in that was here,
-   * resolves to someone else's server, so every canonical and share image
-   * pointed search engines and WhatsApp at a site that does not answer.
-   * Change it in the admin (Brand & contact) when a domain is connected. */
-  url: "https://limon-bandit-studios.vercel.app",
+   * sitemap and robots.txt: the house's own domain. Editable in the admin
+   * (Brand & contact); the live CMS row says the same. */
+  url: "https://limonbandit.store",
   /* 1200x630, generated from src/assets (room-a + the mascot) and committed
    * at public/share.jpg. Was a Lovable preview screenshot on a third-party
    * bucket, which can disappear without notice. */

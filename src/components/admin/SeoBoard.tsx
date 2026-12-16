@@ -61,7 +61,7 @@ function imageSrc(value: unknown): string | null {
   return null;
 }
 
-/** "limonbandit.com/rooms" — how a result prints the address, not a link. */
+/** "limonbandit.store/rooms" — how a result prints the address, not a link. */
 function crumb(origin: string, path: string): string {
   try {
     const url = new URL(path || "/", origin || "https://example.com");
