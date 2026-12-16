@@ -847,17 +847,13 @@ a:has(> .wipe-underline)::before,
   }
 }
 
-/* Section headings at poster scale. They were 28–42px under a hero set at
- * hundreds of pixels, so every section after the first screen opened in a
- * whisper; at up to 76px, in the hero's weight, each one opens like the
- * hero does. The house has one typeface and lets its size do the talking. */
 @utility t-h2 {
   text-wrap: balance;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(30px, 5vw, 76px);
-  letter-spacing: -0.04em;
-  line-height: 0.92;
+  font-weight: 700;
+  font-size: clamp(28px, 2.7vw, 42px);
+  letter-spacing: -0.03em;
+  line-height: 0.96;
   text-transform: uppercase;
 }
 
