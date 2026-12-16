@@ -36,7 +36,7 @@ export const site = {
   description: "Four rooms, one label, and a merch line. Run out of a building in Kolkata.",
   address: ["14B Sisir Bhaduri Sarani", "Hatibagan, Kolkata 700006", "West Bengal, India"],
   phone: "+91 98300 00000",
-  email: "room@limonbandit.com",
+  email: "admin@limonbandit.store",
   instagram: "@limonbandit",
   rating: "4.9/5 ACROSS 230+ SESSIONS",
   /* The production origin, for canonical links, og:url, share images, the

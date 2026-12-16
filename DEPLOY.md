@@ -37,10 +37,8 @@ Without this, the email sign-in link sends customers back to the old address.
 1. Search Console → add property `https://limonbandit.store` (DNS verification).
 2. Submit `https://limonbandit.store/sitemap.xml`.
 
-## 4. Still placeholders — replace in Admin → Brand & contact
+## 4. Contact details (Admin → Brand & contact)
 
-- Email `room@limonbandit.com` — that domain is not yours. Once a mailbox
-  exists on the new domain (e.g. `room@limonbandit.store`), put it here.
-- Phone `+91 98300 00000`.
-
-Both are kept out of Google's business card until they are real.
+- Email: `admin@limonbandit.store` — set, and shown in Google's business card.
+- Phone `+91 98300 00000` is still a placeholder, kept out of Google's
+  business card until it is real.
