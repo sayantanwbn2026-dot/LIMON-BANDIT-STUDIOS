@@ -5,7 +5,7 @@ them in a browser to see exactly what lands in somebody's inbox.
 
 | File | Supabase slot | Subject |
 | --- | --- | --- |
-| `magic-link.html` | Authentication → Emails → **Magic Link** | Your Limon Bandit sign-in code |
+| `magic-link.html` | Authentication → Emails → **Magic link or OTP** | Your Limon Bandit sign-in link |
 | `confirm-signup.html` | → **Confirm signup** | Confirm your email — Limon Bandit |
 | `reset-password.html` | → **Reset password** | Set a new password — Limon Bandit |
 | `change-email.html` | → **Change email address** | Confirm your new address — Limon Bandit |
@@ -80,10 +80,11 @@ not:
 | `{{ .NewEmail }}` | on an address change, the address being moved to |
 | `{{ .SiteURL }}` | the site's configured origin |
 
-`magic-link.html` carries both `{{ .Token }}` and `{{ .ConfirmationURL }}`:
-`signInWithOtp` mints both every time, and the site's sign-in screen has to
-ask for whichever one the email actually shows. See `src/lib/auth-mode.ts` —
-the two move together or sign-in breaks.
+`magic-link.html` carries only `{{ .ConfirmationURL }}`, as one button: the
+site runs in link mode (`VITE_AUTH_EMAIL_MODE` unset), so its sign-in screen
+says "check your email for a link". To switch to six-digit codes, add
+`{{ .Token }}` here and set `VITE_AUTH_EMAIL_MODE=code` together — see
+`src/lib/auth-mode.ts`; moving one without the other breaks sign-in.
 
 ---
 

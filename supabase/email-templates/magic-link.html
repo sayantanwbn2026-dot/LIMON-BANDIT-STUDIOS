@@ -1,64 +1,110 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="supported-color-schemes" content="dark light" />
-    <title>Your sign-in code</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <title>Sign in to Limon Bandit</title>
+    <style>
+      @media (max-width: 520px) {
+        .pad { padding-left: 24px !important; padding-right: 24px !important; }
+        .h1 { font-size: 30px !important; }
+      }
+      a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+    </style>
   </head>
-  <body style="margin:0;padding:0;background-color:#050505;color:#f4f4f0;-webkit-font-smoothing:antialiased">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0">Your sign-in code for Limon Bandit.</div>
+  <body style="margin:0;padding:0;background-color:#000000;-webkit-font-smoothing:antialiased">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0">One tap and you're in. The link works once and expires in an hour.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
 
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#050505" style="background-color:#050505">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#000000" style="background-color:#000000">
       <tr>
-        <td align="center" style="padding:40px 20px">
+        <td align="center" style="padding:32px 12px 40px">
 
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:480px">
+          <!-- card -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background-color:#0b0b0b;border:1px solid #1f1f1f;border-radius:14px;overflow:hidden" bgcolor="#0b0b0b">
 
+            <!-- acid rule -->
+            <tr><td height="4" bgcolor="#e9ff00" style="height:4px;line-height:4px;font-size:0;background-color:#e9ff00">&nbsp;</td></tr>
+
+            <!-- wordmark -->
             <tr>
-              <td style="padding-bottom:36px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:#f4f4f0">
-                Limon&nbsp;Bandit
+              <td class="pad" style="padding:26px 40px 22px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td style="font-size:13px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:#f4f4f0">Limon&nbsp;Bandit</td>
+                    <td align="right" style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6a6a66">Kolkata</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- picture -->
+            <tr>
+              <td style="padding:0">
+                <a href="{{ .ConfirmationURL }}" style="text-decoration:none">
+                  <img src="https://limonbandit.store/share.jpg" width="560" alt="Limon Bandit — the studio and its mascot" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none" />
+                </a>
+              </td>
+            </tr>
+
+            <!-- words -->
+            <tr>
+              <td class="pad" style="padding:40px 40px 8px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+                <p style="margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#e9ff00">&#9632;&nbsp; Your sign-in link</p>
+                <h1 class="h1" style="margin:0 0 16px;font-size:36px;line-height:1.02;font-weight:900;letter-spacing:-1px;text-transform:uppercase;color:#f4f4f0">One tap and<br />you're in.</h1>
+                <p style="margin:0;font-size:16px;line-height:1.6;color:#b4b4b0">
+                  Signing in as <a href="mailto:{{ .Email }}" style="color:#f4f4f0;text-decoration:none;font-weight:700">{{ .Email }}</a>. Your basket is right where you left it.
+                </p>
+              </td>
+            </tr>
+
+            <!-- button -->
+            <tr>
+              <td class="pad" style="padding:30px 40px 12px">
+                <!--[if mso]>
+                <v:roundrect href="{{ .ConfirmationURL }}" style="height:58px;v-text-anchor:middle;width:480px;" arcsize="12%" stroke="f" fillcolor="#e9ff00">
+                  <center style="color:#000000;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;letter-spacing:3px;">SIGN IN</center>
+                </v:roundrect>
+                <![endif]-->
+                <!--[if !mso]><!-->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td align="center" bgcolor="#e9ff00" style="background-color:#e9ff00;border-radius:8px">
+                      <a href="{{ .ConfirmationURL }}" style="display:block;padding:20px 24px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#000000;text-decoration:none;border-radius:8px">Sign in &nbsp;&rarr;</a>
+                    </td>
+                  </tr>
+                </table>
+                <!--<![endif]-->
               </td>
             </tr>
 
             <tr>
-              <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:bold;line-height:1.25;color:#f4f4f0;padding-bottom:12px">
-                Your sign-in code
+              <td class="pad" align="center" style="padding:6px 40px 36px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6a6a66">
+                Works once &middot; expires in 1 hour &middot; open it on this same device
               </td>
             </tr>
 
+            <!-- fine print -->
             <tr>
-              <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#9a9a95;padding-bottom:28px">
-                Type this into the box on the site. It is good for ten minutes.
+              <td class="pad" style="padding:22px 40px 28px;border-top:1px solid #1f1f1f;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8a8a86">
+                Button not working? <a href="{{ .ConfirmationURL }}" style="color:#e9ff00;font-weight:700;text-decoration:none">Use this link instead</a>.<br />
+                Didn't ask to sign in? Ignore this email &mdash; nothing happens without it.
               </td>
             </tr>
+          </table>
 
+          <!-- footer -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px">
             <tr>
-              <td style="padding-bottom:28px">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-                <tr>
-                  <td align="center" bgcolor="#101010" style="padding:22px 16px;border:1px solid #2e2e2e;border-radius:2px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;font-weight:bold;letter-spacing:10px;color:#e9ff00">{{ .Token }}</td>
-                </tr>
-              </table>
-              <p style="margin:24px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#9a9a95">
-                Or <a href="{{ .ConfirmationURL }}" style="color:#e9ff00;font-weight:bold;text-decoration:none">open the link</a> and skip the typing.
-              </p>
+              <td align="center" style="padding:24px 20px 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.8;color:#5a5a56">
+                <span style="letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#8a8a86">Rooms &middot; Label &middot; Shop</span><br />
+                14B Sisir Bhaduri Sarani, Hatibagan, Kolkata 700006<br />
+                <a href="https://limonbandit.store" style="color:#8a8a86;text-decoration:none">limonbandit.store</a>
+                &nbsp;&middot;&nbsp;
+                <a href="mailto:admin@limonbandit.store" style="color:#8a8a86;text-decoration:none">admin@limonbandit.store</a>
               </td>
             </tr>
-
-            <tr>
-              <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#9a9a95;padding-top:24px;border-top:1px solid #2e2e2e">
-                If you did not ask to sign in, ignore this email &mdash; nobody can use the code without it, and it expires by itself.
-              </td>
-            </tr>
-
-            <tr>
-              <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#6a6a66;padding-top:28px">
-                Limon Bandit &middot; 14B Sisir Bhaduri Sarani &middot; Hatibagan, Kolkata 700006
-              </td>
-            </tr>
-
           </table>
 
         </td>

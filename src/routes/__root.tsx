@@ -270,7 +270,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         ...(sequenceOrigin
           ? [{ rel: "preconnect", href: sequenceOrigin, crossOrigin: "anonymous" as const }]
           : []),
-        { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+        /* The official icon: Limon, the lemon in a bandana, cut out of its
+         * white ground (source in src/assets/brand). ICO for old browsers
+         * and Windows, PNG for the rest, a dark-ground tile for iOS home
+         * screens, and the manifest for Android. ?v busts the old icon,
+         * which browsers cache for weeks. */
+        { rel: "icon", href: "/favicon.ico?v=2", sizes: "any" },
+        { rel: "icon", href: "/favicon-32.png?v=2", type: "image/png", sizes: "32x32" },
+        { rel: "icon", href: "/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2", sizes: "180x180" },
+        { rel: "manifest", href: "/site.webmanifest" },
         /* So a reader's browser or app can find the journal feed without
          being told it exists. */
         {
