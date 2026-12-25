@@ -90,7 +90,7 @@ function NotFoundComponent() {
       <div className="shell relative z-[2] max-w-[640px] pt-[calc(var(--nav-h)+56px)]">
         <span className="mb-8 flex items-center gap-3">
           <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-acid" />
-          <span className="tnum font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute">
+          <span className="tnum font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute">
             {w.notFoundLabel}
           </span>
         </span>
@@ -150,7 +150,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
       <div className="shell relative z-[2] max-w-[640px] pt-[calc(var(--nav-h)+56px)]">
         <span className="mb-8 flex items-center gap-3">
           <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-acid" />
-          <span className="tnum font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute">
+          <span className="tnum font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute">
             {w.errorLabel}
           </span>
         </span>

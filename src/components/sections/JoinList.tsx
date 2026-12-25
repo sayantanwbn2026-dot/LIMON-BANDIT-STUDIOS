@@ -106,7 +106,7 @@ export function JoinList() {
               <form onSubmit={onSubmit} noValidate>
                 <label
                   htmlFor="join-email"
-                  className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+                  className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
                 >
                   {w.joinEmailLabel}
                 </label>

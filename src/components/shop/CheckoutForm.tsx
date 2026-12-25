@@ -373,7 +373,7 @@ export function CheckoutForm() {
             <div className="mt-8">
               <label
                 htmlFor="co-note"
-                className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+                className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
               >
                 {w.notes}
               </label>
@@ -466,7 +466,7 @@ export function CheckoutForm() {
             <div className="mt-6">
               <label
                 htmlFor="co-code"
-                className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+                className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
               >
                 {w.code}
               </label>

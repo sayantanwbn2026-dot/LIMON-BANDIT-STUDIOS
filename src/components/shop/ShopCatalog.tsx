@@ -224,7 +224,7 @@ export function ShopCatalog() {
                     >
                       <span className="flex items-baseline gap-1.5 lg:gap-2">
                         {categoryLabel(w, c)}
-                        <span className="tnum text-[10px] opacity-70">{n}</span>
+                        <span className="tnum text-[11px] opacity-70">{n}</span>
                       </span>
                     </button>
                   </li>
@@ -245,7 +245,7 @@ export function ShopCatalog() {
           <div className="mt-3 hidden shrink-0 items-center justify-end gap-3 lg:mt-0 lg:flex">
             <label
               htmlFor="shop-sort"
-              className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+              className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
             >
               Sort
             </label>

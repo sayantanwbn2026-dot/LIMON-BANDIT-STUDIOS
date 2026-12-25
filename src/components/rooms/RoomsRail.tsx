@@ -115,7 +115,7 @@ export function RoomsRail() {
                 <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3">
                   {ROWS.map((row) => (
                     <div key={row.id} className="border-b border-line pb-2">
-                      <dt className="font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+                      <dt className="font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
                         {w[row.word]}
                       </dt>
                       <dd

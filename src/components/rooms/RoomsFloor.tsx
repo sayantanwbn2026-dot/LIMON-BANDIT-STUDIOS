@@ -181,7 +181,7 @@ function RoomChapter({ room: r, reverse }: { room: ChapterRoom; reverse: boolean
           <dl className="mt-8 grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
             {r.specs.map((s) => (
               <div key={s.k} className="flex items-baseline gap-4 border-b border-line pb-3">
-                <dt className="font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+                <dt className="font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
                   {s.k}
                 </dt>
                 <dd className="tnum ml-auto font-ui text-[13px] font-semibold uppercase tracking-[0.06em] text-text">

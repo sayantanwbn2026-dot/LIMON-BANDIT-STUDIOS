@@ -52,10 +52,10 @@ export function LiveLog() {
     >
       <div className="flex items-center gap-2">
         <span className="h-[7px] w-[7px] bg-acid pulse-dot" />
-        <span className="font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-text">
+        <span className="font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-text">
           {w.logHeading}
         </span>
-        <span className="ml-auto font-ui text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">
+        <span className="ml-auto font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-mute">
           {w.logLive}
         </span>
       </div>

@@ -618,7 +618,7 @@ function Breadcrumb({ title }: { title: string }) {
   const c = useWords("common");
   return (
     <nav aria-label={c.breadcrumb}>
-      <ol className="flex flex-wrap items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.16em] text-mute md:text-[10px]">
+      <ol className="flex flex-wrap items-center gap-2 font-ui text-[12px] font-semibold uppercase tracking-[0.16em] text-mute md:text-[11px]">
         <li>
           <Link to="/" className="tap transition-colors duration-300 hover:text-text">
             {c.breadcrumbHome}

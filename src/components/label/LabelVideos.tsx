@@ -286,7 +286,7 @@ function FilmCard({
 
         {badge ? (
           <span
-            className={`pointer-events-none absolute right-0 top-0 px-3 py-1 font-ui text-[10px] font-bold uppercase tracking-[0.16em] ${
+            className={`pointer-events-none absolute right-0 top-0 px-3 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.16em] ${
               badge === "4K" ? "bg-acid text-accent-text" : "bg-surface-deep/85 text-text"
             }`}
           >

@@ -121,7 +121,7 @@ export function ProductCard({
             />
           </Link>
 
-          <span className="tnum pointer-events-none absolute left-0 top-0 bg-surface-deep px-2 py-1 font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-acid-type">
+          <span className="tnum pointer-events-none absolute left-0 top-0 bg-surface-deep px-2 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-acid-type">
             {product.index}
           </span>
 
@@ -153,11 +153,11 @@ export function ProductCard({
            * button, and on the dark chip rather than acid — one acid block
            * per picture, and it is the one you press. */}
           {gone ? (
-            <span className="pointer-events-none absolute bottom-0 left-0 bg-surface-deep px-2 py-1 font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+            <span className="pointer-events-none absolute bottom-0 left-0 bg-surface-deep px-2 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
               {w.soldOut}
             </span>
           ) : low ? (
-            <span className="tnum pointer-events-none absolute bottom-0 left-0 bg-surface-deep px-2 py-1 font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-acid-type">
+            <span className="tnum pointer-events-none absolute bottom-0 left-0 bg-surface-deep px-2 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-acid-type">
               {product.stock} left
             </span>
           ) : null}

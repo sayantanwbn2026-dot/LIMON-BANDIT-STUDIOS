@@ -381,7 +381,7 @@ export function Nav() {
                       key={a.label}
                       href={a.href}
                       {...(a.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="flex h-12 min-w-0 items-center justify-center gap-2 border border-line font-ui text-[10px] font-bold uppercase tracking-[0.12em] text-text transition-colors duration-300 active:border-acid-type active:text-acid-type"
+                      className="flex h-12 min-w-0 items-center justify-center gap-2 border border-line font-ui text-[11px] font-bold uppercase tracking-[0.12em] text-text transition-colors duration-300 active:border-acid-type active:text-acid-type"
                     >
                       <a.icon size={14} aria-hidden="true" className="shrink-0 text-acid-type" />
                       <span className="truncate">{a.label}</span>

@@ -347,7 +347,7 @@ export function ContactForm() {
             <div className="mt-10">
               <label
                 htmlFor="contact-message"
-                className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+                className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
               >
                 {w.formMessage}
               </label>
@@ -442,7 +442,7 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+        className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
       >
         {label}
       </label>

@@ -1629,7 +1629,7 @@ export function GarmentRail({
                     <span className="block h-[14px] w-px translate-x-[3px] bg-line-strong" />
                     <span className="relative block translate-x-[-50%] whitespace-nowrap border border-line bg-surface-raised px-2 pb-1 pt-2 text-center">
                       <span className="absolute left-1/2 top-[3px] size-[3px] -translate-x-1/2 rounded-full bg-acid" />
-                      <span className="tnum block font-ui text-[10px] font-bold leading-none tracking-[0.04em] text-text">
+                      <span className="tnum block font-ui text-[11px] font-bold leading-none tracking-[0.04em] text-text">
                         {item.gone ? "Gone" : inr(item.price)}
                       </span>
                       {item.compareAt && !item.gone ? (

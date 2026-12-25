@@ -42,7 +42,7 @@ export function Field({
     <div>
       <label
         htmlFor={id}
-        className="font-ui text-[10px] font-bold uppercase tracking-[0.18em] text-mute"
+        className="font-ui text-[11px] font-bold uppercase tracking-[0.18em] text-mute"
       >
         {label}
         {required ? <span className="ml-1 text-acid-type">*</span> : null}

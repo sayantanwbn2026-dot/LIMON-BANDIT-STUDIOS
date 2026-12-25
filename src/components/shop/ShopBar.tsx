@@ -54,7 +54,7 @@ export function ShopBar() {
       >
         <ShoppingBag size={17} />
         {cart.count > 0 ? (
-          <span className="tnum absolute -right-[1px] -top-[1px] flex h-[18px] min-w-[18px] items-center justify-center bg-acid px-1 font-ui text-[10px] font-bold leading-none text-accent-text">
+          <span className="tnum absolute -right-[1px] -top-[1px] flex h-[18px] min-w-[18px] items-center justify-center bg-acid px-1 font-ui text-[11px] font-bold leading-none text-accent-text">
             {cart.count > 99 ? "99+" : cart.count}
           </span>
         ) : null}
@@ -71,7 +71,7 @@ export function ShopBar() {
               aria-label={fill(w.barAccountMenu, { name: displayName(user) })}
               className="flex h-11 min-w-11 items-center justify-center gap-2 border border-line px-2.5 text-text transition-colors duration-300 hover:border-acid-type sm:h-12 sm:px-3"
             >
-              <span className="flex h-[18px] w-[18px] items-center justify-center bg-acid font-ui text-[10px] font-bold uppercase leading-none text-accent-text">
+              <span className="flex h-[18px] w-[18px] items-center justify-center bg-acid font-ui text-[11px] font-bold uppercase leading-none text-accent-text">
                 {displayName(user).charAt(0)}
               </span>
               <span className="hidden font-ui text-[11px] font-bold uppercase tracking-[0.12em] sm:inline">

@@ -88,7 +88,7 @@ export function Rooms() {
                     }}
                   />
                 ))}
-                <span className="absolute left-0 top-0 z-[3] bg-acid px-3 py-1 font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-accent-text">
+                <span className="absolute left-0 top-0 z-[3] bg-acid px-3 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-accent-text">
                   Fig. {rooms[active].index} — {rooms[active].name}
                 </span>
                 <span className="absolute bottom-0 right-0 z-[3] bg-surface-deep px-3 py-1 font-ui text-[11px] font-bold uppercase tracking-[0.14em] tnum text-acid-type">
