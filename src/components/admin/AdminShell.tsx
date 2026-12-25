@@ -13,6 +13,7 @@ import {
   PersonStanding,
   ShieldCheck,
   ShoppingBag,
+  ReceiptText,
 } from "lucide-react";
 import { PAGES } from "@/cms/schema";
 import { useAuth } from "@/lib/auth";
@@ -76,6 +77,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
             <Group label="Inbox">
               <Item to="/admin/orders" icon={<Package size={14} />} label="Orders" />
+              <Item to="/admin/invoices" icon={<ReceiptText size={14} />} label="Invoices" />
               <Item to="/admin/enquiries" icon={<Inbox size={14} />} label="Enquiries" />
               <Item to="/admin/subscribers" icon={<Mail size={14} />} label="Subscribers" />
             </Group>

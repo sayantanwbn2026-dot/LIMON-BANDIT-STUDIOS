@@ -27,6 +27,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminGlobalRouteImport } from './routes/admin.global'
+import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMascotsRouteImport } from './routes/admin.mascots'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
@@ -131,6 +132,11 @@ const AdminGlobalRoute = AdminGlobalRouteImport.update({
   path: '/global',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminInvoicesRoute = AdminInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/global': typeof AdminGlobalRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mascots': typeof AdminMascotsRoute
   '/admin/media': typeof AdminMediaRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/global': typeof AdminGlobalRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mascots': typeof AdminMascotsRoute
   '/admin/media': typeof AdminMediaRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/global': typeof AdminGlobalRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mascots': typeof AdminMascotsRoute
   '/admin/media': typeof AdminMediaRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/enquiries'
     | '/admin/global'
+    | '/admin/invoices'
     | '/admin/login'
     | '/admin/mascots'
     | '/admin/media'
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/enquiries'
     | '/admin/global'
+    | '/admin/invoices'
     | '/admin/login'
     | '/admin/mascots'
     | '/admin/media'
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/enquiries'
     | '/admin/global'
+    | '/admin/invoices'
     | '/admin/login'
     | '/admin/mascots'
     | '/admin/media'
@@ -546,6 +558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGlobalRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/invoices': {
+      id: '/admin/invoices'
+      path: '/invoices'
+      fullPath: '/admin/invoices'
+      preLoaderRoute: typeof AdminInvoicesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
@@ -644,6 +663,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
   AdminGlobalRoute: typeof AdminGlobalRoute
+  AdminInvoicesRoute: typeof AdminInvoicesRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMascotsRoute: typeof AdminMascotsRoute
   AdminMediaRoute: typeof AdminMediaRoute
@@ -660,6 +680,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
   AdminGlobalRoute: AdminGlobalRoute,
+  AdminInvoicesRoute: AdminInvoicesRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMascotsRoute: AdminMascotsRoute,
   AdminMediaRoute: AdminMediaRoute,
