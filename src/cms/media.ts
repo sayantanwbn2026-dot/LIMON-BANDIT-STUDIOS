@@ -141,6 +141,110 @@ export async function uploadVideo(file: File): Promise<UploadResult> {
   return { ok: true, row: data as MediaRow };
 }
 
+/* ---------------- audio ----------------
+ *
+ * The label's player tracks. Up to 40 MB a file, which fits a full-length
+ * song as a 320 kbps MP3 or a short master as WAV. The picker still nudges
+ * towards MP3: the player streams the file and the waveform reads all of it,
+ * so a 40 MB WAV is a long wait on a phone that a 9 MB MP3 is not.
+ *
+ * Some browsers report no type at all for .m4a or .flac, so the extension
+ * stands in for it and the upload is sent with the type the extension means.
+ */
+export const AUDIO_TYPES: Record<string, string> = {
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  m4a: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  flac: "audio/flac",
+};
+export const AUDIO_ACCEPTED = [
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/wave",
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/m4a",
+  "audio/aac",
+  "audio/ogg",
+  "audio/flac",
+  "audio/x-flac",
+];
+export const AUDIO_ACCEPT_ATTR = [...AUDIO_ACCEPTED, ".mp3,.wav,.m4a,.aac,.ogg,.flac"].join(",");
+export const AUDIO_MAX_BYTES = 40 * 1024 * 1024;
+/** Over this, the track is slow to start and slow to draw on a phone. */
+export const AUDIO_BUDGET_BYTES = 15 * 1024 * 1024;
+
+/** The type to upload a file as: what the browser says, or what its extension means. */
+export function audioType(file: File): string | null {
+  if (AUDIO_ACCEPTED.includes(file.type)) return file.type;
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return AUDIO_TYPES[ext] ?? null;
+}
+
+/** A track's length in seconds, read in the browser from the file or a link. */
+export function probeAudio(src: string): Promise<number | null> {
+  return new Promise((resolve) => {
+    const el = document.createElement("audio");
+    el.preload = "metadata";
+    el.onloadedmetadata = () => resolve(Number.isFinite(el.duration) ? el.duration : null);
+    el.onerror = () => resolve(null);
+    el.src = src;
+  });
+}
+
+/** Upload an audio track into the public `media` bucket and record it in `cms_media`. */
+export async function uploadAudio(file: File): Promise<UploadResult> {
+  if (file.size > AUDIO_MAX_BYTES) {
+    return {
+      ok: false,
+      message: `That file is ${humanBytes(file.size)}. The limit is 40 MB — export it as an MP3 (320 kbps is plenty).`,
+    };
+  }
+  const type = audioType(file);
+  if (!type) {
+    return {
+      ok: false,
+      message: `${file.type || "That file type"} is not audio the player can use. Use MP3, WAV, M4A, AAC, OGG or FLAC.`,
+    };
+  }
+
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false, message: "Not connected to the database." };
+
+  const path = `cms/audio/${safeName(file.name)}`;
+  const { error: upErr } = await supabase.storage
+    .from("media")
+    .upload(path, file, { cacheControl: "31536000", upsert: false, contentType: type });
+  if (upErr) return { ok: false, message: upErr.message };
+
+  const { data: pub } = supabase.storage.from("media").getPublicUrl(path);
+  const { data, error } = await supabase
+    .from("cms_media")
+    .insert({
+      url: pub.publicUrl,
+      kind: "upload",
+      storage_path: path,
+      filename: file.name,
+      mime: type,
+      bytes: file.size,
+      width: null,
+      height: null,
+      alt: "",
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    await supabase.storage.from("media").remove([path]);
+    return { ok: false, message: error?.message ?? "Could not record the upload." };
+  }
+  return { ok: true, row: data as MediaRow };
+}
+
 export type ResolvedImage =
   | { kind: "none" }
   | { kind: "manifest"; key: ImageKey; width: number; height: number }

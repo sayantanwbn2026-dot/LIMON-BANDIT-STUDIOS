@@ -6,6 +6,7 @@ import {
   num,
   image,
   video,
+  audio,
   choice,
   strings,
 } from "./schema";
@@ -969,7 +970,7 @@ const tracks: Collection = {
   key: "page.label.tracks",
   title: "Player tracks",
   description:
-    "What the audio player can play. Audio files are uploaded to the site's /audio folder by a developer.",
+    "What the audio player can play. Upload each track's audio file here (MP3, WAV, M4A, AAC, OGG or FLAC, up to 40 MB).",
   group: "page",
   page: "label",
   shape: "list",
@@ -982,10 +983,9 @@ const tracks: Collection = {
     text("year", "Year"),
     text("genre", "Genre"),
     image("cover", "Cover art", 900, 900, "Square."),
-    text("src", "Audio file", {
-      mono: true,
+    audio("src", "Audio file", {
       required: true,
-      placeholder: "/audio/rusted-gold.wav",
+      note: "MP3 is best: it starts fast and draws its waveform quickly. Up to 40 MB.",
     }),
   ],
 };

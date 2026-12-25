@@ -178,6 +178,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       <audio
         ref={ref}
+        /* Tracks uploaded in the admin live on the storage host, not this
+         * one. The "play it in the room" effect routes the element through
+         * Web Audio, which plays a cross-origin file as silence unless it
+         * was requested with CORS. Storage answers CORS for everyone, and
+         * same-origin /audio files are unaffected. */
+        crossOrigin="anonymous"
         preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
