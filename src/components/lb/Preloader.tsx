@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { PREVIEW_PARAM } from "@/cms/preview";
 import { ensureGsap, prefersReducedMotion, hasNavigated } from "@/lib/motion";
 import { lockScroll, unlockScroll } from "@/lib/smooth";
 import { useWords, useSite, usePreloader } from "@/cms/hooks";
@@ -63,7 +65,11 @@ const REACH = 0.22;
  */
 export function Preloader() {
   const doc = usePreloader();
+  const preview = new URLSearchParams(useLocation().searchStr).get(PREVIEW_PARAM) === "1";
   if (doc.mode === "off") return null;
+  /* The admin's live preview shows the page itself, not the opener. Read
+   * from the URL, not the frame, so the server renders the same thing. */
+  if (preview) return null;
   if (wantsVideo(doc)) return <PreloaderVideo doc={doc} />;
   return <PreloaderMeter />;
 }

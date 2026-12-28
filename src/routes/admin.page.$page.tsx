@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { AdminHeading } from "@/components/admin/AdminShell";
 import { CollectionList } from "@/components/admin/CollectionList";
 import { ViewLive } from "@/components/admin/DocEditor";
+import { WithLivePreview } from "@/components/admin/LivePreview";
 import { PAGES, type PageKey } from "@/cms/schema";
 import { pageCollections } from "@/cms/collections";
 
@@ -26,10 +27,12 @@ function PageEditor() {
     <>
       <AdminHeading
         title={meta.label}
-        standfirst={`Everything that appears on ${meta.path}. Changes go live as soon as you save.`}
+        standfirst={`Everything that appears on ${meta.path}. Changes show in the preview as you type, and go live when you save.`}
         aside={<ViewLive path={meta.path} />}
       />
-      <CollectionList items={items} />
+      <WithLivePreview path={meta.path}>
+        <CollectionList items={items} />
+      </WithLivePreview>
     </>
   );
 }

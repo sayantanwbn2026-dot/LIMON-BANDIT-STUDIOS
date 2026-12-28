@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { clearPreviewDraft, setPreviewDraft } from "@/cms/preview";
 import { RotateCcw, Save, ExternalLink } from "lucide-react";
 import { FieldRenderer, ListEditor } from "./Fields";
 import { blankRecord, type Collection } from "@/cms/schema";
@@ -46,6 +47,13 @@ export function DocEditor({
   }, [initial]);
 
   const dirty = JSON.stringify(draft) !== savedRef.current;
+
+  /* Mirror the draft into the live preview beside the editor, as it is
+   * typed; the preview frame shows it in place of the saved version. */
+  useEffect(() => {
+    setPreviewDraft(collection.key, draft);
+  }, [collection.key, draft]);
+  useEffect(() => () => clearPreviewDraft(collection.key), [collection.key]);
 
   /* Losing twenty minutes of copy edits to a stray Cmd-W is the single most
    * annoying thing a CMS can do. */

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminHeading } from "@/components/admin/AdminShell";
 import { CollectionList } from "@/components/admin/CollectionList";
 import { ViewLive } from "@/components/admin/DocEditor";
+import { WithLivePreview } from "@/components/admin/LivePreview";
 import { commerceCollections } from "@/cms/collections";
 
 export const Route = createFileRoute("/admin/shop")({
@@ -28,7 +29,9 @@ function ShopEditor() {
         </p>
       </div>
 
-      <CollectionList items={commerceCollections} />
+      <WithLivePreview path="/shop">
+        <CollectionList items={commerceCollections} />
+      </WithLivePreview>
     </>
   );
 }

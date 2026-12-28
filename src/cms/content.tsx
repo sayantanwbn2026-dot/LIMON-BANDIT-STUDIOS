@@ -9,6 +9,7 @@ import {
 } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { seeds } from "./seeds";
+import { isPreviewFrame, type PreviewMessage } from "./preview";
 
 /**
  * How the live site reads CMS content.
@@ -85,9 +86,25 @@ export function ContentProvider({
     void load();
   }, [load]);
 
+  /* Inside the admin's preview frame only: lay the editor's unsaved drafts
+   * over the stored documents, as they are typed (see cms/preview.ts). */
+  const [drafts, setDrafts] = useState<Docs | null>(null);
+  useEffect(() => {
+    if (!isPreviewFrame()) return;
+    const onMessage = (e: MessageEvent<PreviewMessage>) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      if (e.data?.type === "lb-preview:docs") setDrafts(e.data.docs ?? {});
+    };
+    window.addEventListener("message", onMessage);
+    window.parent.postMessage({ type: "lb-preview:ready" }, window.location.origin);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const shown = useMemo(() => (drafts ? { ...docs, ...drafts } : docs), [docs, drafts]);
+
   const value = useMemo<ContentState>(
-    () => ({ docs, loaded, offline, refresh: load }),
-    [docs, loaded, offline, load],
+    () => ({ docs: shown, loaded, offline, refresh: load }),
+    [shown, loaded, offline, load],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
