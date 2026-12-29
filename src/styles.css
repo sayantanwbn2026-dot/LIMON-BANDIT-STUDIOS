@@ -2382,7 +2382,7 @@ html.lenis body {
  * --bw is the mascot's width, taken from whichever runs out first: the
  * screen's height or its width. Everything else is a share of it. */
 .lb-bomb-stage {
-  --bw: min(40svh, 74vw, 600px);
+  --bw: min(50svh, 80vw, 680px);
   width: min(100%, calc(var(--bw) * 1.7));
   margin-inline: auto;
 }
@@ -2762,6 +2762,98 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .lb-boom * {
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* caution tape across the launch hero's corners (HazardTape) */
+.lb-tape {
+  --tape-h: clamp(34px, 2.5vw, 48px);
+  position: absolute;
+  width: 40vw;
+  height: var(--tape-h);
+  display: flex;
+  align-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-acid) 0 calc(var(--tape-h) * 0.62),
+    #0a0a0a calc(var(--tape-h) * 0.62) calc(var(--tape-h) * 1.24)
+  );
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  animation: lb-tape-sway 6s ease-in-out infinite alternate;
+}
+.lb-tape-tl1 {
+  left: -8vw;
+  top: calc(var(--nav-h) + 9svh);
+  rotate: -24deg;
+}
+.lb-tape-tl2 {
+  left: -11vw;
+  top: calc(var(--nav-h) + 19svh);
+  rotate: -24deg;
+  animation-delay: -2s;
+}
+.lb-tape-br1 {
+  right: -8vw;
+  bottom: calc(20svh + var(--tape-h));
+  rotate: 24deg;
+  animation-delay: -1s;
+}
+.lb-tape-br2 {
+  right: -11vw;
+  bottom: 10svh;
+  rotate: 24deg;
+  animation-delay: -3s;
+}
+@keyframes lb-tape-sway {
+  to {
+    transform: translateY(4px) rotate(0.5deg);
+  }
+}
+.lb-tape-band {
+  width: 100%;
+  height: 58%;
+  background: #0a0a0a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.lb-tape-crawl {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2.2em;
+  padding-right: 2.2em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--tape-h) * 0.33);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-acid);
+  animation: lb-crawl 26s linear infinite;
+}
+.lb-tape-crawl > span::after {
+  content: "\25A0";
+  margin-left: 2.2em;
+  font-size: 0.7em;
+  vertical-align: 0.15em;
+}
+.lb-tape-br1 .lb-tape-crawl,
+.lb-tape-br2 .lb-tape-crawl {
+  animation-direction: reverse;
+}
+.lb-tape-tl2 .lb-tape-crawl,
+.lb-tape-br2 .lb-tape-crawl {
+  animation-duration: 34s;
+}
+@keyframes lb-crawl {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-tape,
+  .lb-tape-crawl {
+    animation: none;
   }
 }
 

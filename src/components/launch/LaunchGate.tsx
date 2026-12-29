@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Scissors } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LaunchBomb } from "./LaunchBomb";
+import { HazardTape } from "./HazardTape";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useProducts } from "@/cms/hooks";
 import { getSupabase } from "@/lib/supabase";
@@ -43,6 +44,7 @@ export function LaunchGate({ left }: { left: Left | null }) {
        * fits a 768px laptop and a phone without scrolling. */}
       <section className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 pb-[clamp(20px,4svh,48px)] pt-[calc(var(--nav-h)+clamp(12px,3svh,32px))] text-center">
         <div aria-hidden="true" className="lb-launch-glow lb-launch-glow-centre" />
+        <HazardTape />
         <div className="relative flex w-full max-w-[1200px] flex-col items-center">
           <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-2">
@@ -60,20 +62,6 @@ export function LaunchGate({ left }: { left: Left | null }) {
 
           <div className="mt-[clamp(14px,3svh,36px)] w-full">
             <LaunchBomb left={left} />
-          </div>
-
-          <div className="mt-[clamp(10px,2.2svh,26px)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-            <a
-              href="#first-in"
-              className="group flex h-[52px] items-center gap-3 bg-acid px-7 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-accent-text transition-colors duration-300 hover:bg-acid-dim"
-            >
-              Get the key at midnight
-              <ArrowRight size={15} className="lb-arrow" />
-            </a>
-            <span className="flex items-center gap-2 font-ui text-[13px] text-mute">
-              <Scissors size={13} className="text-acid-type" />
-              Cut a wire, if you dare
-            </span>
           </div>
         </div>
       </section>
