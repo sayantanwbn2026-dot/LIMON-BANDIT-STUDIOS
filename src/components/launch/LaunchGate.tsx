@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Lock } from "lucide-react";
-import { Countdown } from "./Countdown";
+import { FlipClock } from "./FlipClock";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useProducts } from "@/cms/hooks";
 import { getSupabase } from "@/lib/supabase";
@@ -36,12 +36,15 @@ export function LaunchGate({ left }: { left: Left | null }) {
 
   return (
     <main id="main" className="lb-launch relative w-full overflow-hidden bg-surface-deep text-text">
-      {/* ---------------- the clock ---------------- */}
-      <section className="relative flex min-h-[100svh] flex-col justify-center pb-16 pt-[calc(var(--nav-h)+48px)]">
-        <div aria-hidden="true" className="lb-launch-glow" />
+      {/* ---------------- the clock ----------------
+       * One screen, centred: the case-file line, a headline sized to leave
+       * room, the 3D board, and the way in. Sized off svh so it fits a
+       * 768px laptop and a phone without scrolling to find the clock. */}
+      <section className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 pb-[clamp(24px,5svh,56px)] pt-[calc(var(--nav-h)+clamp(16px,4svh,40px))] text-center">
+        <div aria-hidden="true" className="lb-launch-glow lb-launch-glow-centre" />
         <div aria-hidden="true" className="lb-launch-scan" />
-        <div className="shell relative">
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="relative flex w-full max-w-[1200px] flex-col items-center">
+          <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-2">
               <span className="pulse-dot h-[7px] w-[7px] bg-acid" />
               <span className="t-label text-acid-type">Case file LB-0101</span>
@@ -49,26 +52,26 @@ export function LaunchGate({ left }: { left: Left | null }) {
             <span className="t-label text-mute">Status: sealed</span>
           </p>
 
-          <h1 className="lb-launch-title mt-8 max-w-[14ch] font-display text-[clamp(40px,8.5vw,128px)] font-extrabold uppercase leading-[0.9] tracking-[-0.045em]">
+          <h1 className="lb-launch-title mt-[clamp(14px,2.6svh,28px)] font-display text-[clamp(30px,min(5.2vw,7.4svh),76px)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
             Something big
             <br />
             is <span className="lb-redact">coming</span>.
           </h1>
 
-          <p className="mt-8 max-w-[46ch] font-ui text-[16px] leading-[1.6] text-mute md:text-[18px]">
+          <p className="mt-[clamp(10px,2svh,20px)] max-w-[46ch] font-ui text-[15px] leading-[1.55] text-mute md:text-[16px]">
             The store opens at midnight on 1 January. Until then, what is inside stays under the
             sheet.
           </p>
 
-          <div className="mt-12 md:mt-16">
-            <p className="t-label mb-4 text-mute">The doors open in</p>
-            <Countdown left={left} />
-          </div>
+          <p className="t-label mb-[clamp(10px,2svh,18px)] mt-[clamp(22px,4.4svh,48px)] text-mute">
+            The doors open in
+          </p>
+          <FlipClock left={left} />
 
-          <div className="mt-12 flex flex-wrap items-center gap-4">
+          <div className="mt-[clamp(22px,4.4svh,48px)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <a
               href="#first-in"
-              className="group flex h-14 items-center gap-3 bg-acid px-7 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-accent-text transition-colors duration-300 hover:bg-acid-dim"
+              className="group flex h-[52px] items-center gap-3 bg-acid px-7 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-accent-text transition-colors duration-300 hover:bg-acid-dim"
             >
               Get the key at midnight
               <ArrowRight size={15} className="lb-arrow" />

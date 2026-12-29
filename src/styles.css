@@ -2199,6 +2199,27 @@ html.lenis body {
   }
 }
 
+/* centred under the clock instead of drifting in from the corner */
+.lb-launch-glow-centre {
+  inset: auto;
+  left: 50%;
+  top: 58%;
+  width: 90vmax;
+  height: 60vmax;
+  translate: -50% -50%;
+  animation: lb-breathe 7s ease-in-out infinite alternate;
+}
+@keyframes lb-breathe {
+  from {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
 /* one scan line sweeping the first screen */
 .lb-launch-scan {
   position: absolute;
@@ -2357,6 +2378,165 @@ html.lenis body {
   opacity: 0.85;
 }
 
+/* the 3D split-flap board (FlipClock) --------------------------------
+ * Sized from the viewport: the smaller of a width share and a height share,
+ * so four cards fit a 390px phone and a 768px-tall laptop alike. */
+.lb-flip-stage {
+  --flap-w: min(17.5vw, 17svh, 188px);
+  --flap-h: calc(var(--flap-w) * 1.24);
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+  padding-block: 8px 4px;
+}
+.lb-flip-board {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --sheen-x: 50%;
+}
+.lb-flip {
+  position: relative;
+  width: var(--flap-w);
+  height: var(--flap-h);
+  transform-style: preserve-3d;
+  border-radius: calc(var(--flap-w) * 0.07);
+  /* the card's own depth: a lit face, an edge, a shadow on the table */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 calc(var(--flap-w) * 0.05) 0 #050505,
+    0 calc(var(--flap-w) * 0.18) calc(var(--flap-w) * 0.28) rgba(0, 0, 0, 0.6);
+}
+.lb-flip::after {
+  /* a sheen that slides across with the tilt */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 80% at var(--sheen-x) 0%,
+    rgba(255, 255, 255, 0.1),
+    transparent 55%
+  );
+  pointer-events: none;
+  transform: translateZ(2px);
+}
+.lb-flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1c1c1c, #141414);
+  backface-visibility: hidden;
+}
+.lb-flip-top {
+  top: 0;
+  border-radius: calc(var(--flap-w) * 0.07) calc(var(--flap-w) * 0.07) 0 0;
+  transform-origin: 50% 100%;
+}
+.lb-flip-bottom {
+  bottom: 0;
+  border-radius: 0 0 calc(var(--flap-w) * 0.07) calc(var(--flap-w) * 0.07);
+  transform-origin: 50% 0%;
+  background: linear-gradient(180deg, #121212, #0d0d0d);
+}
+.lb-flip-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--flap-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--flap-w) * 0.56);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.lb-flip-top > span {
+  top: 0;
+}
+.lb-flip-bottom > span {
+  bottom: 0;
+}
+.lb-flip-fold-down {
+  z-index: 3;
+  animation: lb-fold-down 300ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards;
+}
+.lb-flip-fold-up {
+  z-index: 2;
+  transform: rotateX(90deg);
+  animation: lb-fold-up 300ms cubic-bezier(0.1, 0.6, 0.45, 1) 300ms forwards;
+}
+@keyframes lb-fold-down {
+  from {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+  to {
+    transform: rotateX(-90deg);
+    filter: brightness(0.55);
+  }
+}
+@keyframes lb-fold-up {
+  from {
+    transform: rotateX(90deg);
+    filter: brightness(1.5);
+  }
+  to {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+}
+.lb-flip-hinge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  translate: 0 -1px;
+  background: #050505;
+  z-index: 4;
+  transform: translateZ(1px);
+}
+.lb-flip-hinge::before,
+.lb-flip-hinge::after {
+  /* the two pins the flaps turn on */
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 8px;
+  background: #2b2b2b;
+  border-radius: 1px;
+}
+.lb-flip-hinge::before {
+  left: -2px;
+}
+.lb-flip-hinge::after {
+  right: -2px;
+}
+.lb-flip-colon {
+  display: flex;
+  height: var(--flap-h);
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--flap-w) * 0.16);
+  margin-inline: calc(var(--flap-w) * 0.11);
+}
+.lb-flip-colon > i {
+  display: block;
+  width: calc(var(--flap-w) * 0.075);
+  height: calc(var(--flap-w) * 0.075);
+  background: var(--color-acid);
+  box-shadow: 0 0 calc(var(--flap-w) * 0.12) color-mix(in oklab, var(--color-acid) 60%, transparent);
+  animation: lb-blink 1s steps(1, end) infinite;
+}
+
 /* the floating countdown pill */
 .lb-pill {
   animation: lb-pill-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -2376,8 +2556,13 @@ html.lenis body {
   .lb-redact::after,
   .lb-exhibit-scan,
   .lb-stamp,
-  .lb-pill {
+  .lb-pill,
+  .lb-flip-colon > i {
     animation: none;
+  }
+  .lb-flip-fold-down,
+  .lb-flip-fold-up {
+    display: none;
   }
   .lb-log .lb-type,
   .lb-log .lb-log-line > span:first-child,
