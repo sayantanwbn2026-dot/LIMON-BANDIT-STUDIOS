@@ -362,7 +362,14 @@ export function Hero() {
                         key={i}
                         data-hero-letter-box
                         className="inline-block overflow-hidden align-bottom"
-                        style={{ lineHeight: 0.82 }}
+                        /* the mask has to be bigger than the letter, or it
+                         * cuts the B's stem, the D's bowl and every top;
+                         * the negative margin keeps the spacing as it was */
+                        style={{
+                          lineHeight: 0.82,
+                          padding: "0.14em 0.1em",
+                          margin: "-0.14em -0.1em",
+                        }}
                       >
                         <span
                           data-hero-letter

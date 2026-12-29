@@ -83,7 +83,12 @@ export function Roster() {
             to="/label"
             data-release
             data-cursor="play"
-            className={`ui-card group relative block overflow-hidden ${r.span} ${r.height}`}
+            /* The card's height is a minimum, not a fixed size: cards that
+             * share a row stretch to the tallest, so their captions sit on
+             * one line. Two side by side at 460 and 420 ended 40px apart.
+             * Phones keep the rail's uniform height (.rail-mobile). */
+            className={`ui-card group relative block overflow-hidden sm:min-h-[var(--card-h)] ${r.span}`}
+            style={{ ["--card-h" as string]: cardHeight(r.height) }}
           >
             <CmsImage
               src={r.cover}
@@ -117,4 +122,10 @@ export function Roster() {
       <RailMeter />
     </Section>
   );
+}
+
+/** "h-[460px]" (the CMS's layout hint) as a length, 440px if unreadable. */
+function cardHeight(hint: string | undefined): string {
+  const m = /(\d+)px/.exec(hint ?? "");
+  return m ? `${m[1]}px` : "440px";
 }

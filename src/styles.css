@@ -1146,6 +1146,13 @@ a:has(> .wipe-underline)::before,
 
 @utility hero-wall {
   position: relative;
+  /* Bleed: a clipped background paints only inside the element's box, and
+   * at a 0.82 line height with tight tracking the B's stem, the D's bowl
+   * and every cap's top poke outside it and came out cut. The padding
+   * gives the paint room around the glyphs; the equal negative margin
+   * keeps the layout where it was (fitWordToMeasure subtracts it). */
+  padding: 0.12em 0.08em;
+  margin: -0.12em -0.08em;
   background-image: linear-gradient(180deg, var(--wordmark-from) 0%, var(--wordmark-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1158,6 +1165,8 @@ a:has(> .wipe-underline)::before,
  * heading vanishes at exactly one breakpoint of nobody's attention. */
 @utility hero-wall-alt {
   position: relative;
+  padding: 0.12em 0.08em;
+  margin: -0.12em -0.08em;
   background-image: linear-gradient(
     180deg,
     var(--alt-wordmark-from) 0%,

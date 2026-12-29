@@ -129,6 +129,11 @@ export function fitWordToMeasure(
   if (!box) return null;
 
   const cs = getComputedStyle(el);
+  /* A painted bleed (see hero-wall) is padding on the word's own box: not
+   * part of the glyphs' run, so it comes off the width, and the left one
+   * moves the origin. */
+  const padL = parseFloat(cs.paddingLeft) || 0;
+  const padR = parseFloat(cs.paddingRight) || 0;
   /* px at 100px; applied after every glyph, the last one included */
   const spacing = parseFloat(cs.letterSpacing) || 0;
   const { left, right } = bearings(cs, text);
@@ -137,13 +142,13 @@ export function fitWordToMeasure(
    * own box: not left of the first glyph's origin, not right of the last
    * box, which negative tracking pulls in from the advance. */
   const visibleLeft = clipped ? Math.max(left, 0) : left;
-  const advanceEnd = box - spacing;
+  const advanceEnd = box - padL - padR - spacing;
   const visibleRight = advanceEnd - (clipped ? Math.max(right, -spacing) : right);
   const ink = visibleRight - visibleLeft;
   if (ink <= 0) return null;
 
   const size = (target / ink) * 100;
-  const shift = -visibleLeft / 100;
+  const shift = -(visibleLeft + padL) / 100;
   el.style.fontSize = `${size}px`;
   el.style.marginLeft = `${shift}em`;
   return { size, shift };
