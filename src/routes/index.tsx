@@ -24,6 +24,7 @@ import { useHomeOrder } from "@/cms/hooks";
 import { HOME_SECTIONS, type HomeSectionKey } from "@/cms/home-sections";
 import { GridColsProvider } from "@/components/lb/GridRules";
 import { chapterHeadFrom, chapterSeoWith, homeJsonLd } from "@/lib/seo";
+import { LaunchTeaser } from "@/components/launch/LaunchTeaser";
 
 export const Route = createFileRoute("/")({
   loader: () => chapterSeoWith("home", homeJsonLd),
@@ -143,6 +144,8 @@ function Index() {
         {/* Always first, never in the list. The masthead is not a section
             an editor should be able to put in the middle of the page. */}
         <Hero />
+        {/* until the store opens on 1 January; removes itself after */}
+        <LaunchTeaser />
 
         {/* WHY THE SECTIONS BELOW THE HERO DRAW ONLY THE FRAME
          *

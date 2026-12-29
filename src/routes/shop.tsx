@@ -6,6 +6,8 @@ import { TeeRail } from "@/components/sections/TeeRail";
 import { ShopPrint } from "@/components/shop/ShopPrint";
 import { ShopOrder } from "@/components/shop/ShopOrder";
 import { chapterHeadFrom, chapterSeoWith, shopJsonLd } from "@/lib/seo";
+import { useLaunch } from "@/lib/launch";
+import { LaunchGate } from "@/components/launch/LaunchGate";
 
 export const Route = createFileRoute("/shop")({
   loader: () => chapterSeoWith("shop", shopJsonLd),
@@ -14,6 +16,9 @@ export const Route = createFileRoute("/shop")({
 });
 
 function Shop() {
+  /* Until midnight on 1 January the shop is the launch case file. */
+  const { open, left } = useLaunch();
+  if (!open) return <LaunchGate left={left} />;
   return (
     <PageShell chapter="shop" hero={<ShopHero />}>
       {/* the shirts you can handle, then everything that is for sale, then

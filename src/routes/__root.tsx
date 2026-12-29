@@ -38,6 +38,7 @@ import { AuthModal } from "@/components/shop/AuthModal";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { WishlistDrawer } from "@/components/shop/WishlistDrawer";
 import { FlashOffer } from "@/components/shop/FlashOffer";
+import { LaunchPill } from "@/components/launch/LaunchPill";
 import { AuthLanding } from "@/components/shop/AuthLanding";
 import { ContentProvider } from "@/cms/content";
 import { Toaster } from "@/components/lb/Toaster";
@@ -373,6 +374,7 @@ function SiteChrome() {
       <Outlet />
       <Footer />
       <MiniTransport />
+      <LaunchPill />
 
       {/* Mounted once, opened from anywhere. */}
       <AuthModal />

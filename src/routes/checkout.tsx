@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { pageHead } from "@/lib/seo";
 import { useWords } from "@/cms/hooks";
+import { useLaunch } from "@/lib/launch";
+import { LaunchGate } from "@/components/launch/LaunchGate";
 
 /**
  * Checkout sits outside the seven-chapter loop on purpose.
@@ -26,6 +28,8 @@ export const Route = createFileRoute("/checkout")({
 function Checkout() {
   const w = useWords("account");
   const c = useWords("common");
+  const { open, left } = useLaunch();
+  if (!open) return <LaunchGate left={left} />;
   return (
     <main id="main" className="relative w-full bg-surface-deep">
       <header className="shell relative z-[2] pb-10 pt-[120px]">

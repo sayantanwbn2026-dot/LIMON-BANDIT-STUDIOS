@@ -2145,3 +2145,246 @@ html.lenis body {
   transition-duration: 1ms;
   transition-behavior: allow-discrete;
 }
+
+/* ---------------- store launch (components/launch) ----------------
+ * The case file before 1 January. Everything here answers the clock or the
+ * scroll; reduced motion keeps the layout and drops the movement. */
+
+/* a digit that changed drops in, the others stay still */
+.lb-tick {
+  animation: lb-tick 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes lb-tick {
+  from {
+    transform: translateY(-45%);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* the colons blink on the second, like a station clock */
+.lb-colon {
+  animation: lb-blink 1s steps(1, end) infinite;
+}
+@keyframes lb-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* a slow acid glow drifting behind the clock */
+.lb-launch-glow {
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-acid) 16%, transparent) 0%,
+    transparent 62%
+  );
+  filter: blur(20px);
+  animation: lb-drift 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes lb-drift {
+  to {
+    transform: translate(-18%, 22%) scale(1.15);
+  }
+}
+
+/* one scan line sweeping the first screen */
+.lb-launch-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--color-acid) 7%, transparent),
+    transparent
+  );
+  animation: lb-scan 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes lb-scan {
+  from {
+    transform: translateY(-120px);
+  }
+  to {
+    transform: translateY(100svh);
+  }
+}
+
+/* "coming", struck through by a redaction bar that lifts and settles */
+.lb-redact {
+  position: relative;
+  display: inline-block;
+}
+.lb-redact::after {
+  content: "";
+  position: absolute;
+  inset: 2% -0.04em 4%;
+  background: var(--color-acid);
+  transform-origin: left;
+  animation: lb-redact 5s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+@keyframes lb-redact {
+  0%,
+  18% {
+    transform: scaleX(1);
+  }
+  38%,
+  70% {
+    transform: scaleX(0);
+  }
+  90%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* the log types itself out, one line after another, once in view */
+.lb-log .lb-type {
+  clip-path: inset(0 100% 0 0);
+}
+.lb-log .lb-log-line > span:first-child {
+  opacity: 0;
+}
+.lb-log[data-on] .lb-type {
+  animation: lb-type 1.4s steps(36, end) forwards;
+  animation-delay: calc(var(--i) * 1.5s + 0.2s);
+}
+.lb-log[data-on] .lb-log-line > span:first-child {
+  animation: lb-fade 0.3s ease-out forwards;
+  animation-delay: calc(var(--i) * 1.5s);
+}
+@keyframes lb-type {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes lb-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* the exhibits: the real piece, blurred and stamped; a hover clears it a
+ * little, never enough */
+.lb-exhibit-img {
+  filter: blur(22px) grayscale(0.85) contrast(1.1) brightness(0.8);
+  transform: scale(1.18);
+  transition:
+    filter 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lb-exhibit:hover .lb-exhibit-img {
+  filter: blur(13px) grayscale(0.5) contrast(1.1) brightness(0.9);
+  transform: scale(1.1);
+}
+.lb-exhibit {
+  opacity: 0;
+  transform: translateY(24px);
+}
+[data-on] > .lb-exhibit {
+  animation: lb-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+@keyframes lb-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lb-exhibit-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--color-acid);
+  box-shadow: 0 0 18px var(--color-acid);
+  opacity: 0.7;
+  animation: lb-exhibit-scan 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.6s);
+}
+@keyframes lb-exhibit-scan {
+  0%,
+  100% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 2px);
+  }
+}
+.lb-stamp {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  rotate: -12deg;
+  border: 2px solid var(--color-acid);
+  padding: 6px 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-acid);
+  animation: lb-flicker 4.5s steps(1, end) infinite;
+}
+@keyframes lb-flicker {
+  0%,
+  92%,
+  96% {
+    opacity: 1;
+  }
+  94%,
+  98% {
+    opacity: 0.3;
+  }
+}
+.lb-bar {
+  display: inline-block;
+  background: var(--color-text);
+  opacity: 0.85;
+}
+
+/* the floating countdown pill */
+.lb-pill {
+  animation: lb-pill-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lb-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-tick,
+  .lb-colon,
+  .lb-launch-glow,
+  .lb-launch-scan,
+  .lb-redact::after,
+  .lb-exhibit-scan,
+  .lb-stamp,
+  .lb-pill {
+    animation: none;
+  }
+  .lb-log .lb-type,
+  .lb-log .lb-log-line > span:first-child,
+  .lb-exhibit {
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}

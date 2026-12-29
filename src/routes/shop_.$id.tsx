@@ -3,6 +3,8 @@ import { ProductPage } from "@/components/shop/ProductPage";
 import { freshDocs, liveDocs, listFrom, type Docs } from "@/cms/live";
 import { useProducts, type ProductDoc } from "@/cms/hooks";
 import { pageHead, productJsonLd, siteNameFrom } from "@/lib/seo";
+import { useLaunch } from "@/lib/launch";
+import { LaunchGate } from "@/components/launch/LaunchGate";
 
 /**
  * One product, at its own address.
@@ -57,8 +59,10 @@ function productDescription(p: ProductDoc, siteName: string): string {
 
 function OneProduct() {
   const { product } = Route.useLoaderData();
+  const { open, left } = useLaunch();
   /* The provider's copy wins once it is fresher — a price edited in the
    * admin should not need a reload to be the price on screen. */
   const live = useProducts().find((p) => p.id === product.id);
+  if (!open) return <LaunchGate left={left} />;
   return <ProductPage product={live ?? product} />;
 }
