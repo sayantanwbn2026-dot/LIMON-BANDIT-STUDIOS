@@ -80,3 +80,17 @@ export function useLaunch(): { open: boolean; left: Left | null; peek: boolean }
     peek,
   };
 }
+
+/* When this tab last stopped showing the locked shop — so the moment it
+ * opens can go off with a bang (LaunchBoom). Only a gate that closed in the
+ * last few seconds, by the real clock, counts: not one left hours ago, and
+ * not the owner's ?store-preview opening the shop early. */
+let gateClosedAt = 0;
+export function markGateClosed() {
+  gateClosedAt = Date.now();
+}
+export function takeGateSeen(): boolean {
+  /* read-only: an effect that runs twice (React's dev check) must get the
+   * same answer both times; the four-second window is what expires it */
+  return gateClosedAt > 0 && Date.now() - gateClosedAt < 4000 && storeOpenAt(Date.now());
+}

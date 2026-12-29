@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Lock } from "lucide-react";
-import { FlipClock } from "./FlipClock";
+import { ArrowRight, Scissors } from "lucide-react";
+import { LaunchBomb } from "./LaunchBomb";
 import { CmsImage } from "@/components/lb/CmsImage";
 import { useProducts } from "@/cms/hooks";
 import { getSupabase } from "@/lib/supabase";
-import type { Left } from "@/lib/launch";
+import { markGateClosed, type Left } from "@/lib/launch";
 
 /**
  * The shop before it opens: a case file, not a "coming soon" page.
@@ -33,42 +33,36 @@ export function LaunchGate({ left }: { left: Left | null }) {
   const products = useProducts().slice(0, 3);
   const log = useInView<HTMLOListElement>();
   const files = useInView<HTMLDivElement>();
+  useEffect(() => () => markGateClosed(), []);
 
   return (
     <main id="main" className="lb-launch relative w-full overflow-hidden bg-surface-deep text-text">
-      {/* ---------------- the clock ----------------
-       * One screen, centred: the case-file line, a headline sized to leave
-       * room, the 3D board, and the way in. Sized off svh so it fits a
-       * 768px laptop and a phone without scrolling to find the clock. */}
-      <section className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 pb-[clamp(24px,5svh,56px)] pt-[calc(var(--nav-h)+clamp(16px,4svh,40px))] text-center">
+      {/* ---------------- the bomb ----------------
+       * One screen, centred: the case-file line, the headline, Limon as the
+       * bomb with the timer strapped on, and the way in. Sized off svh so it
+       * fits a 768px laptop and a phone without scrolling. */}
+      <section className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 pb-[clamp(20px,4svh,48px)] pt-[calc(var(--nav-h)+clamp(12px,3svh,32px))] text-center">
         <div aria-hidden="true" className="lb-launch-glow lb-launch-glow-centre" />
-        <div aria-hidden="true" className="lb-launch-scan" />
         <div className="relative flex w-full max-w-[1200px] flex-col items-center">
           <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-2">
               <span className="pulse-dot h-[7px] w-[7px] bg-acid" />
               <span className="t-label text-acid-type">Case file LB-0101</span>
             </span>
-            <span className="t-label text-mute">Status: sealed</span>
+            <span className="t-label text-mute">Status: armed</span>
           </p>
 
-          <h1 className="lb-launch-title mt-[clamp(14px,2.6svh,28px)] font-display text-[clamp(30px,min(5.2vw,7.4svh),76px)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
+          <h1 className="lb-launch-title mt-[clamp(10px,2svh,22px)] font-display text-[clamp(28px,min(4.6vw,6.4svh),68px)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
             Something big
             <br />
-            is <span className="lb-redact">coming</span>.
+            is about to go off.
           </h1>
 
-          <p className="mt-[clamp(10px,2svh,20px)] max-w-[46ch] font-ui text-[15px] leading-[1.55] text-mute md:text-[16px]">
-            The store opens at midnight on 1 January. Until then, what is inside stays under the
-            sheet.
-          </p>
+          <div className="mt-[clamp(14px,3svh,36px)] w-full">
+            <LaunchBomb left={left} />
+          </div>
 
-          <p className="t-label mb-[clamp(10px,2svh,18px)] mt-[clamp(22px,4.4svh,48px)] text-mute">
-            The doors open in
-          </p>
-          <FlipClock left={left} />
-
-          <div className="mt-[clamp(22px,4.4svh,48px)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+          <div className="mt-[clamp(10px,2.2svh,26px)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <a
               href="#first-in"
               className="group flex h-[52px] items-center gap-3 bg-acid px-7 font-ui text-[12px] font-bold uppercase tracking-[0.14em] text-accent-text transition-colors duration-300 hover:bg-acid-dim"
@@ -77,8 +71,8 @@ export function LaunchGate({ left }: { left: Left | null }) {
               <ArrowRight size={15} className="lb-arrow" />
             </a>
             <span className="flex items-center gap-2 font-ui text-[13px] text-mute">
-              <Lock size={13} />
-              01.01.2027 · 00:00 IST
+              <Scissors size={13} className="text-acid-type" />
+              Cut a wire, if you dare
             </span>
           </div>
         </div>
